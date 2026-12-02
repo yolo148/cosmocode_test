@@ -33,6 +33,17 @@
         <div class="step">
           <div class="step-label"><span class="idx">02</span> 选择事发场景</div>
           <div class="chips" id="sceneChips" role="group" aria-label="选择场景"></div>
+          <div class="custom-scene" id="customScene">
+            <input
+              id="customInput"
+              type="text"
+              maxlength="24"
+              autocomplete="off"
+              placeholder="输入你的场景，例如：年会表演、写周报、周末值班…"
+              aria-label="自定义场景"
+            />
+            <span class="custom-hint">回车即可生成</span>
+          </div>
         </div>
 
         <button class="generate-btn" id="generateBtn" type="button">

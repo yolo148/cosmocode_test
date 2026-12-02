@@ -103,6 +103,24 @@
     { t: "团建是观察一个人的好机会。", r: "观察谁最会敬酒、谁最不会拒绝。", p: ["mentor"], s: ["teambuild", "daily", "perf"] }
   ];
 
+  var CUSTOM_TEMPLATES = [
+    { t: "这次「{scene}」是个很好的锻炼机会，你要珍惜。", r: "锻炼是你的，机会也是你的，钱是公司的。" },
+    { t: "关于「{scene}」，我希望你能主动站出来。", r: "站出来，责任就归你了。" },
+    { t: "「{scene}」这件事，别人我都不放心，就交给你了。", r: "不放心别人，是因为不想付别人的钱。" },
+    { t: "「{scene}」你先做着，做好了再谈回报。", r: "做好了，回报就是下一件事。" },
+    { t: "年轻人不要怕「{scene}」，多经历是好事。", r: "好事都给你，加班费给我。" },
+    { t: "「{scene}」这次就当是给你练手了。", r: "练手可以，加班不算工时。" },
+    { t: "「{scene}」你要是连这个都做不好，我还能指望你什么？", r: "做得好是本分，做不好是不行。" },
+    { t: "我们把「{scene}」做好，就是给团队最好的交代。", r: "团队得到交代，你得到加班。" },
+    { t: "「{scene}」这件事，我只看结果。", r: "过程你熬夜，结果算我的。" },
+    { t: "别把「{scene}」当成负担，这是你的舞台。", r: "舞台给你，掌声给老板。" },
+    { t: "「{scene}」这种小事，你应该不用我教吧？", r: "不用我教，但出事你得认。" },
+    { t: "「{scene}」先按我说的做，出了问题再说。", r: "出了问题，就是你执行不到位。" },
+    { t: "我对「{scene}」的期待很高，别让我失望。", r: "期待很高，预算很低。" },
+    { t: "「{scene}」做完了记得复盘，多从自己身上找原因。", r: "原因都是你，方向都是我。" },
+    { t: "「{scene}」这件事，你辛苦一下，回头我给你记着。", r: "记着，就是不会兑现。" }
+  ];
+
   var LEVELS = [
     { max: 20, name: "职场萌新", tip: "目前还很清醒，继续保持。" },
     { max: 40, name: "清醒打工人", tip: "有点感觉了，但还能全身而退。" },
@@ -115,6 +133,8 @@
   var els = {
     personaChips: document.getElementById("personaChips"),
     sceneChips: document.getElementById("sceneChips"),
+    customScene: document.getElementById("customScene"),
+    customInput: document.getElementById("customInput"),
     generateBtn: document.getElementById("generateBtn"),
     avatar: document.getElementById("avatar"),
     speaker: document.getElementById("speaker"),
@@ -139,6 +159,7 @@
   var state = {
     persona: "boss",
     scene: "daily",
+    customText: "",
     current: null,
     count: 0,
     pct: 0,
@@ -154,6 +175,7 @@
       var saved = JSON.parse(raw);
       if (typeof saved.count === "number") state.count = saved.count;
       if (typeof saved.pct === "number") state.pct = Math.max(0, Math.min(100, saved.pct));
+      if (typeof saved.customText === "string") state.customText = saved.customText;
       if (Array.isArray(saved.history)) state.history = saved.history.slice(0, 4);
     } catch (e) {
       /* ignore broken storage */
@@ -165,6 +187,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         count: state.count,
         pct: state.pct,
+        customText: state.customText,
         history: state.history.slice(0, 4)
       }));
     } catch (e) {
@@ -180,10 +203,19 @@
   }
 
   function sceneById(id) {
+    if (id === "custom") return { id: "custom", name: "自定义场景" };
     for (var i = 0; i < SCENES.length; i++) {
       if (SCENES[i].id === id) return SCENES[i];
     }
     return SCENES[0];
+  }
+
+  function sceneLabel() {
+    if (state.scene === "custom") {
+      var text = state.customText.trim();
+      return text ? "自定义：" + text : "自定义场景";
+    }
+    return sceneById(state.scene).name;
   }
 
   function renderChips() {
@@ -215,6 +247,29 @@
       });
       els.sceneChips.appendChild(btn);
     });
+
+    var customBtn = document.createElement("button");
+    customBtn.type = "button";
+    customBtn.className = "chip custom-chip" + (state.scene === "custom" ? " active" : "");
+    customBtn.setAttribute("aria-pressed", state.scene === "custom" ? "true" : "false");
+    customBtn.textContent = "+ 自定义场景";
+    customBtn.addEventListener("click", function () {
+      state.scene = "custom";
+      renderChips();
+      if (els.customInput) {
+        els.customInput.focus();
+        var len = els.customInput.value.length;
+        try { els.customInput.setSelectionRange(len, len); } catch (e) { /* ignore */ }
+      }
+    });
+    els.sceneChips.appendChild(customBtn);
+
+    syncCustomScene();
+  }
+
+  function syncCustomScene() {
+    if (!els.customScene) return;
+    els.customScene.classList.toggle("open", state.scene === "custom");
   }
 
   function updateAvatar() {
@@ -246,15 +301,35 @@
     return candidates[Math.floor(Math.random() * candidates.length)];
   }
 
+  function pickCustomTemplate() {
+    var text = state.customText.trim();
+    var pool = CUSTOM_TEMPLATES;
+    if (pool.length > 1 && state.current) {
+      var filtered = pool.filter(function (item) {
+        return item.t.replace(/\{scene\}/g, text) !== state.current.t;
+      });
+      if (filtered.length) pool = filtered;
+    }
+    var tpl = pool[Math.floor(Math.random() * pool.length)];
+    return { t: tpl.t.replace(/\{scene\}/g, text), r: tpl.r };
+  }
+
   function generate() {
     if (state.busy) return;
     state.busy = true;
     state.revealed = false;
 
+    if (state.scene === "custom" && !state.customText.trim()) {
+      state.busy = false;
+      showToast("先输入一个自定义场景");
+      if (els.customInput) els.customInput.focus();
+      return;
+    }
+
     var p = personaById(state.persona);
-    var s = sceneById(state.scene);
+    var label = sceneLabel();
     updateAvatar();
-    els.mood.textContent = p.mood + " · " + s.name;
+    els.mood.textContent = p.mood + " · " + label;
     els.phrase.classList.remove("placeholder", "pop");
     els.phrase.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
     els.truth.classList.remove("revealed");
@@ -264,7 +339,7 @@
     els.copyBtn.disabled = true;
 
     window.setTimeout(function () {
-      var chosen = pickPhrase();
+      var chosen = state.scene === "custom" ? pickCustomTemplate() : pickPhrase();
       state.current = chosen;
       els.phrase.textContent = chosen.t;
       els.phrase.classList.add("pop");
@@ -272,7 +347,7 @@
 
       state.count += 1;
       state.pct = Math.min(100, state.pct + 4 + Math.floor(Math.random() * 6));
-      state.history.unshift({ who: p.name + " · " + s.name, text: chosen.t });
+      state.history.unshift({ who: p.name + " · " + label, text: chosen.t });
       state.history = state.history.slice(0, 4);
 
       els.revealBtn.disabled = false;
@@ -375,6 +450,8 @@
     state.history = [];
     state.current = null;
     state.revealed = false;
+    state.customText = "";
+    if (els.customInput) els.customInput.value = "";
     els.phrase.textContent = "点击上方按钮，老板即将上线。请做好心理准备。";
     els.phrase.classList.add("placeholder");
     els.truth.classList.remove("revealed");
@@ -386,6 +463,16 @@
     saveState();
     showToast("记录已清空，明天继续努力");
   }
+
+  els.customInput.addEventListener("input", function () {
+    state.customText = els.customInput.value;
+  });
+  els.customInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      generate();
+    }
+  });
 
   els.generateBtn.addEventListener("click", generate);
   els.revealBtn.addEventListener("click", revealTruth);
@@ -400,6 +487,7 @@
   });
 
   loadState();
+  if (els.customInput) els.customInput.value = state.customText;
   renderChips();
   updateAvatar();
   updateStats();
