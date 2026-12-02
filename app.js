@@ -1,498 +1,472 @@
-(function () {
+(() => {
   "use strict";
 
-  var STORAGE_KEY = "pua-system-v1";
-  var ALL_SCENES = ["daily", "perf", "salary", "overtime", "blame", "resign", "teambuild", "pie"];
+  const SIZE = 720;
+  const RADIUS = 48;
 
-  var PERSONAS = [
-    { id: "boss", name: "老板", mark: "老", color: "#1f2a24", mood: "语重心长", sub: "画饼界天花板" },
-    { id: "hr", name: "HR", mark: "H", color: "#8a3b32", mood: "面带微笑", sub: "用爱发电专员" },
-    { id: "leader", name: "直属领导", mark: "领", color: "#2c3e6b", mood: "恨铁不成钢", sub: "绩效守门员" },
-    { id: "mentor", name: "导师", mark: "师", color: "#6b4a1f", mood: "过来人语气", sub: "过来人（来砍你）" }
+  const MOODS = [
+    {
+      id: "happy",
+      name: "开心",
+      en: "HAPPY",
+      accent: "#ffb703",
+      filter: "brightness(1.16) saturate(1.4) contrast(1.04)",
+      overlay: "rgba(255, 194, 71, 0.20)",
+      overlayMode: "overlay",
+      caption: "今天也要元气满满",
+      stickers: [
+        { e: "✨", x: 90, y: 120, s: 74, r: -12 },
+        { e: "⭐", x: 620, y: 96, s: 66, r: 14 },
+        { e: "🎉", x: 604, y: 300, s: 72, r: 10 },
+        { e: "☀️", x: 108, y: 320, s: 68, r: -8 },
+      ],
+    },
+    {
+      id: "sad",
+      name: "emo",
+      en: "SAD",
+      accent: "#4361ee",
+      filter: "brightness(0.94) saturate(0.68) contrast(1.02)",
+      overlay: "rgba(40, 78, 170, 0.32)",
+      overlayMode: "multiply",
+      caption: "眼泪不值钱",
+      stickers: [
+        { e: "💧", x: 150, y: 330, s: 64, r: -10 },
+        { e: "🌧️", x: 590, y: 130, s: 72, r: 8 },
+        { e: "🥀", x: 606, y: 318, s: 64, r: 12 },
+      ],
+    },
+    {
+      id: "angry",
+      name: "生气",
+      en: "ANGRY",
+      accent: "#e63946",
+      filter: "brightness(1.02) saturate(1.35) contrast(1.16)",
+      overlay: "rgba(214, 40, 40, 0.26)",
+      overlayMode: "multiply",
+      caption: "别惹我，正在气头上",
+      stickers: [
+        { e: "💢", x: 586, y: 300, s: 82, r: 0 },
+        { e: "🔥", x: 96, y: 300, s: 74, r: -8 },
+        { e: "⚡", x: 606, y: 116, s: 64, r: 12 },
+      ],
+    },
+    {
+      id: "surprised",
+      name: "震惊",
+      en: "WOW",
+      accent: "#ff9f1c",
+      filter: "brightness(1.1) saturate(1.15) contrast(1.05)",
+      overlay: "rgba(255, 159, 28, 0.18)",
+      overlayMode: "overlay",
+      caption: "我没听错吧",
+      stickers: [
+        { e: "❗", x: 596, y: 120, s: 74, r: 10 },
+        { e: "❓", x: 106, y: 300, s: 66, r: -12 },
+        { e: "💥", x: 604, y: 312, s: 70, r: 0 },
+      ],
+    },
+    {
+      id: "shy",
+      name: "害羞",
+      en: "SHY",
+      accent: "#ff7eb6",
+      filter: "brightness(1.12) saturate(1.18) contrast(0.98)",
+      overlay: "rgba(255, 126, 182, 0.24)",
+      overlayMode: "soft-light",
+      caption: "别看我啦",
+      stickers: [
+        { e: "🌸", x: 108, y: 128, s: 70, r: -12 },
+        { e: "💗", x: 600, y: 300, s: 68, r: 12 },
+        { e: "😳", x: 596, y: 118, s: 60, r: 8 },
+      ],
+    },
+    {
+      id: "cool",
+      name: "酷",
+      en: "COOL",
+      accent: "#2ec4b6",
+      filter: "brightness(1.0) saturate(1.1) contrast(1.12)",
+      overlay: "rgba(20, 120, 120, 0.28)",
+      overlayMode: "multiply",
+      caption: "全场最靓的仔",
+      stickers: [
+        { e: "😎", x: 600, y: 300, s: 68, r: 8 },
+        { e: "⚡", x: 108, y: 300, s: 70, r: -10 },
+        { e: "🔥", x: 596, y: 118, s: 62, r: 12 },
+      ],
+    },
+    {
+      id: "speechless",
+      name: "无语",
+      en: "MEH",
+      accent: "#6c757d",
+      filter: "brightness(1.0) saturate(0.12) contrast(1.04)",
+      overlay: "rgba(60, 64, 72, 0.16)",
+      overlayMode: "multiply",
+      caption: "我无话可说",
+      stickers: [
+        { e: "😑", x: 600, y: 300, s: 66, r: 6 },
+        { e: "💬", x: 108, y: 128, s: 64, r: -10 },
+        { e: "…", x: 590, y: 118, s: 76, r: 0, text: true },
+      ],
+    },
+    {
+      id: "love",
+      name: "心动",
+      en: "LOVE",
+      accent: "#ff4d6d",
+      filter: "brightness(1.1) saturate(1.3) contrast(1.0)",
+      overlay: "rgba(255, 77, 109, 0.26)",
+      overlayMode: "soft-light",
+      caption: "是心动的感觉",
+      stickers: [
+        { e: "❤️", x: 96, y: 128, s: 70, r: -12 },
+        { e: "💕", x: 600, y: 300, s: 70, r: 10 },
+        { e: "💘", x: 596, y: 116, s: 62, r: 8 },
+      ],
+    },
   ];
 
-  var SCENES = [
-    { id: "daily", name: "日常敲打" },
-    { id: "perf", name: "绩效面谈" },
-    { id: "salary", name: "谈薪" },
-    { id: "overtime", name: "加班" },
-    { id: "blame", name: "甩锅" },
-    { id: "resign", name: "离职挽留" },
-    { id: "teambuild", name: "团建" },
-    { id: "pie", name: "画饼" }
-  ];
-
-  var PHRASES = [
-    { t: "我从你身上看到了我年轻时候的影子，所以我才对你要求这么严。", r: "免费加班的名额，就决定是你了。", p: ["boss", "leader"], s: ALL_SCENES },
-    { t: "公司现在正是用人之际，你要有大局观。", r: "一个人干三个人的活，还别提加钱。", p: ["boss", "leader"], s: ["daily", "overtime", "perf", "blame"] },
-    { t: "年轻人不要只盯着工资，要看成长。", r: "成长归你，钱归公司。", p: ["boss", "hr", "mentor"], s: ["daily", "salary", "perf"] },
-    { t: "这个项目做成了，少不了你的好处。", r: "好处就是下次还有项目。", p: ["boss", "leader"], s: ["pie", "daily", "overtime"] },
-    { t: "我对事不对人。", r: "对，说的就是你这个人。", p: ["boss", "leader"], s: ["daily", "blame", "perf"] },
-    { t: "你为什么总觉得我在针对你？我这是为你好。", r: "我确实在针对你，但你不能有情绪。", p: ["boss", "leader", "mentor"], s: ["daily", "perf", "blame"] },
-    { t: "我们是一个团队，要有主人翁意识。", r: "主人翁的责任，打工人的工资。", p: ["boss", "leader", "hr"], s: ["daily", "overtime", "teambuild"] },
-    { t: "你不干，有的是人干。", r: "你不干，我明天就能招到更便宜的。", p: ["boss"], s: ["daily", "salary", "overtime", "resign"] },
-    { t: "现在的年轻人，抗压能力太差了。", r: "你居然还想准点下班。", p: ["boss", "leader"], s: ["daily", "overtime", "perf"] },
-    { t: "要学会感恩。", r: "感恩这份工作还给你留着。", p: ["boss", "hr"], s: ["daily", "perf", "salary"] },
-    { t: "我说话直，你别往心里去。", r: "我骂完爽了，你难受是你的事。", p: ["boss", "leader"], s: ["daily", "blame", "perf"] },
-    { t: "格局打开一点。", r: "钱就先别要了。", p: ["boss", "leader"], s: ["daily", "salary", "pie"] },
-    { t: "公司不会亏待任何一个努力的人。", r: "但会亏待不加班的人。", p: ["boss", "hr"], s: ["daily", "overtime", "perf"] },
-    { t: "你要把公司当成自己的家。", r: "家里可没有加班费。", p: ["boss", "leader"], s: ["daily", "overtime", "teambuild"] },
-    { t: "等公司上市了，期权兑现，你就是元老。", r: "上市日期，大概和你的头发一起消失。", p: ["boss", "leader"], s: ["pie", "salary", "daily"] },
-    { t: "先把这一版做出来，后面资源都会跟上。", r: "后面的资源，就是后面那张饼。", p: ["boss", "leader"], s: ["pie", "overtime", "daily"] },
-    { t: "明年这个时候，你就是这个团队的负责人。", r: "明年这个时候，这个团队可能就没了。", p: ["boss", "leader"], s: ["pie", "perf", "daily"] },
-    { t: "我们现在做的，是一件改变行业的大事。", r: "工资改变不了，先改变一下你的认知。", p: ["boss", "leader"], s: ["pie", "daily", "teambuild"] },
-    { t: "你是我重点培养的对象。", r: "重点培养你多干活的能力。", p: ["boss", "leader", "mentor"], s: ["pie", "daily", "perf"] },
-    { t: "这个需求很急，今晚辛苦一下。", r: "今晚之后，还有明晚。", p: ["boss", "leader"], s: ["overtime", "daily"] },
-    { t: "我们是弹性工作制，做完就能走。", r: "做完，大概就明天了。", p: ["boss", "hr", "leader"], s: ["overtime", "daily"] },
-    { t: "大家都还在，你走这么早？", r: "别人卷，你凭什么不卷。", p: ["boss", "leader"], s: ["overtime", "daily"] },
-    { t: "辛苦是暂时的，成长是永久的。", r: "加班费是暂时的，没有是永久的。", p: ["boss", "leader", "mentor"], s: ["overtime", "perf", "pie"] },
-    { t: "年轻人多干点，都是给自己干的。", r: "给自己干，给公司赚。", p: ["boss", "leader", "mentor"], s: ["overtime", "pie", "daily"] },
-    { t: "这个锅你先背着，我心里有数。", r: "我心里有数，但你得背。", p: ["boss", "leader"], s: ["blame", "daily"] },
-    { t: "出了问题，先从自己身上找原因。", r: "我的原因，就不用找了。", p: ["boss", "leader", "mentor"], s: ["blame", "perf", "daily"] },
-    { t: "你怎么不早说？", r: "你说了我也未必听，但锅是你的。", p: ["boss", "leader"], s: ["blame", "daily"] },
-    { t: "这个方向当初不是你提的吗？", r: "成功了是我领导有方，失败了是你执行不力。", p: ["boss", "leader"], s: ["blame", "perf", "daily"] },
-    { t: "我不要过程，我只要结果。", r: "过程你熬夜，结果算我的。", p: ["boss", "leader"], s: ["blame", "overtime", "perf"] },
-    { t: "外面没有你想的那么好。", r: "外面可能没那么好，但至少不用听我说这些。", p: ["boss", "hr", "leader"], s: ["resign", "salary", "daily"] },
-    { t: "再考虑考虑，公司还是很看重你的。", r: "看重你，是因为还没招到接替你的人。", p: ["boss", "hr", "leader"], s: ["resign", "daily"] },
-    { t: "你现在走，之前的努力就白费了。", r: "你留下，之前的努力也不一定有回报。", p: ["boss", "leader"], s: ["resign", "perf"] },
-    { t: "人要有始有终，把这个项目做完再走。", r: "做完这个，还有下一个。", p: ["boss", "leader"], s: ["resign", "overtime", "pie"] },
-    { t: "这次团建大家 AA，主要是增进感情。", r: "增进感情，顺便省点预算。", p: ["boss", "hr", "leader"], s: ["teambuild", "daily"] },
-    { t: "周末团建不强制，但希望大家都到。", r: "不强制，和你的绩效有关而已。", p: ["boss", "hr", "leader"], s: ["teambuild", "perf"] },
-    { t: "团建就是放松，别有压力。", r: "放松完，周一记得交方案。", p: ["boss", "leader"], s: ["teambuild", "overtime"] },
-    { t: "我们公司的薪资，在行业里是有竞争力的。", r: "有竞争力的，是工作量。", p: ["hr"], s: ["salary", "daily", "perf"] },
-    { t: "我们更看重你的潜力和成长。", r: "所以钱就先别谈了。", p: ["hr"], s: ["salary", "daily", "perf"] },
-    { t: "公司文化很扁平，大家都很 open。", r: "扁平到老板可以直接骂你。", p: ["hr"], s: ["daily", "teambuild", "perf"] },
-    { t: "我们提倡工作生活平衡。", r: "提倡而已，又没说要做到。", p: ["hr"], s: ["daily", "overtime", "teambuild"] },
-    { t: "你的简历很优秀，但这个岗位需要更有经验的人。", r: "需要更便宜的人。", p: ["hr"], s: ["daily", "salary", "perf"] },
-    { t: "我们会在一周内给你答复。", r: "一周内，你会自己来问我们。", p: ["hr"], s: ["daily", "salary", "resign"] },
-    { t: "这次调薪名额有限，你是重点考虑对象。", r: "重点考虑，怎么不给你调。", p: ["hr", "leader"], s: ["salary", "perf"] },
-    { t: "涨薪要看综合表现，不只是工作量。", r: "综合表现，是指老板的心情。", p: ["hr", "leader"], s: ["salary", "perf"] },
-    { t: "你的期望我们理解，但公司有薪酬体系。", r: "体系的作用，就是拒绝你。", p: ["hr"], s: ["salary"] },
-    { t: "先做出成绩，钱不是问题。", r: "钱，才是最大的问题。", p: ["hr", "leader"], s: ["salary", "pie", "perf"] },
-    { t: "这次绩效是 B，但你的付出大家都看在眼里。", r: "看在眼里，钱上看不到。", p: ["hr", "leader"], s: ["perf"] },
-    { t: "绩效是相对的，不是针对你个人。", r: "就是针对你个人。", p: ["hr", "leader"], s: ["perf"] },
-    { t: "给你打低绩效是为你好，帮你认清差距。", r: "认清差距，好继续少给你钱。", p: ["hr", "leader"], s: ["perf"] },
-    { t: "明年好好干，冲一下 A。", r: "明年再给你画一次。", p: ["hr", "leader"], s: ["perf", "pie", "salary"] },
-    { t: "能跟我聊聊吗？是哪里让你不开心？", r: "聊完，看看能不能用情怀留住你。", p: ["hr"], s: ["resign", "daily"] },
-    { t: "公司正在改革，你再等等看。", r: "改革的核心，是先稳住你。", p: ["hr", "boss"], s: ["resign", "daily", "pie"] },
-    { t: "离职流程走一下，竞业协议别忘了签。", r: "好聚好散，先签个字。", p: ["hr"], s: ["resign"] },
-    { t: "我是把你当自己人，才这么说的。", r: "自己人，才好白嫖。", p: ["leader", "boss"], s: ["daily", "perf", "blame"] },
-    { t: "这个事交给你，我放心。", r: "放心，因为不用付额外的钱。", p: ["leader"], s: ["daily", "overtime", "pie"] },
-    { t: "你别有情绪，我们私下聊。", r: "公开骂完了，私下再安抚一下。", p: ["leader", "boss"], s: ["daily", "blame", "perf"] },
-    { t: "我当年比你还能熬。", r: "所以我吃过的苦，你也得吃。", p: ["leader", "mentor"], s: ["overtime", "daily", "perf"] },
-    { t: "你要主动一点，机会留给有准备的人。", r: "主动加班的人。", p: ["leader", "mentor"], s: ["daily", "overtime", "pie"] },
-    { t: "你觉得这个方案还有没有优化空间？", r: "有，今晚重做。", p: ["leader"], s: ["overtime", "blame", "daily"] },
-    { t: "这个结果代表团队，不代表你个人。", r: "好的都是团队，差的都是你。", p: ["leader"], s: ["perf", "blame"] },
-    { t: "我对你期望很高，所以才会失望。", r: "期望高，工资低。", p: ["leader", "mentor"], s: ["perf", "daily", "salary"] },
-    { t: "你最近的状态不太对。", r: "我看你下班太准时了。", p: ["leader"], s: ["daily", "perf", "overtime"] },
-    { t: "我吃的盐比你吃的饭还多。", r: "所以我说的都对，工资我说了不算。", p: ["mentor"], s: ["daily", "perf", "salary"] },
-    { t: "这个坑我踩过，你听我的没错。", r: "听我的，错了我也不负责。", p: ["mentor"], s: ["daily", "blame", "perf"] },
-    { t: "你要多复盘，多从自己身上找问题。", r: "问题都是你，方案都是我。", p: ["mentor", "leader"], s: ["perf", "blame", "daily"] },
-    { t: "年轻人吃点苦是福。", r: "福都给你，钱给我。", p: ["mentor", "boss"], s: ["overtime", "daily", "pie"] },
-    { t: "别怕犯错，犯错才能成长。", r: "犯错可以，锅你自己背。", p: ["mentor", "leader"], s: ["blame", "daily", "perf"] },
-    { t: "我这是倾囊相授，你要珍惜。", r: "倾囊相授的，都是加班经验。", p: ["mentor"], s: ["daily", "overtime", "pie"] },
-    { t: "你先把心态调整好，我们再谈工作。", r: "先把情绪咽下去，再继续干活。", p: ["boss"], s: ["daily", "perf", "blame"] },
-    { t: "有没有想过，问题可能出在你自己身上？", r: "想过，问题出在你不够便宜。", p: ["boss"], s: ["perf", "blame", "daily"] },
-    { t: "我们是一个大家庭。", r: "家里的事，就多担待点，别谈钱。", p: ["hr"], s: ["teambuild", "daily", "overtime"] },
-    { t: "辛苦你了，回头我给大家争取点福利。", r: "回头的事，一般没有回头。", p: ["leader"], s: ["overtime", "pie", "teambuild"] },
-    { t: "别把我当老板，把我当朋友。", r: "当朋友，就可以不谈钱、不放假。", p: ["boss"], s: ["daily", "salary", "teambuild"] },
-    { t: "你还有很大的提升空间。", r: "尤其是免费加班的空间。", p: ["boss", "leader"], s: ["perf", "daily", "overtime"] },
-    { t: "要学会向上管理。", r: "管理好你对工资的期待。", p: ["mentor"], s: ["daily", "salary", "perf"] },
-    { t: "这不是甩锅，这是帮你快速成长。", r: "锅是你的，成长也是你的，钱是公司的。", p: ["hr"], s: ["blame", "perf", "daily"] },
-    { t: "人生很长，别为了眼前这点钱频繁跳槽。", r: "别跳，跳了就没人陪我加班了。", p: ["mentor"], s: ["resign", "salary", "daily"] },
-    { t: "团建是观察一个人的好机会。", r: "观察谁最会敬酒、谁最不会拒绝。", p: ["mentor"], s: ["teambuild", "daily", "perf"] }
-  ];
-
-  var CUSTOM_TEMPLATES = [
-    { t: "这次「{scene}」是个很好的锻炼机会，你要珍惜。", r: "锻炼是你的，机会也是你的，钱是公司的。" },
-    { t: "关于「{scene}」，我希望你能主动站出来。", r: "站出来，责任就归你了。" },
-    { t: "「{scene}」这件事，别人我都不放心，就交给你了。", r: "不放心别人，是因为不想付别人的钱。" },
-    { t: "「{scene}」你先做着，做好了再谈回报。", r: "做好了，回报就是下一件事。" },
-    { t: "年轻人不要怕「{scene}」，多经历是好事。", r: "好事都给你，加班费给我。" },
-    { t: "「{scene}」这次就当是给你练手了。", r: "练手可以，加班不算工时。" },
-    { t: "「{scene}」你要是连这个都做不好，我还能指望你什么？", r: "做得好是本分，做不好是不行。" },
-    { t: "我们把「{scene}」做好，就是给团队最好的交代。", r: "团队得到交代，你得到加班。" },
-    { t: "「{scene}」这件事，我只看结果。", r: "过程你熬夜，结果算我的。" },
-    { t: "别把「{scene}」当成负担，这是你的舞台。", r: "舞台给你，掌声给老板。" },
-    { t: "「{scene}」这种小事，你应该不用我教吧？", r: "不用我教，但出事你得认。" },
-    { t: "「{scene}」先按我说的做，出了问题再说。", r: "出了问题，就是你执行不到位。" },
-    { t: "我对「{scene}」的期待很高，别让我失望。", r: "期待很高，预算很低。" },
-    { t: "「{scene}」做完了记得复盘，多从自己身上找原因。", r: "原因都是你，方向都是我。" },
-    { t: "「{scene}」这件事，你辛苦一下，回头我给你记着。", r: "记着，就是不会兑现。" }
-  ];
-
-  var LEVELS = [
-    { max: 20, name: "职场萌新", tip: "目前还很清醒，继续保持。" },
-    { max: 40, name: "清醒打工人", tip: "有点感觉了，但还能全身而退。" },
-    { max: 60, name: "职场老油条", tip: "开始能自动过滤画饼，恭喜。" },
-    { max: 80, name: "职场老炮", tip: "老板一张嘴，你就知道下一句。" },
-    { max: 99, name: "PUA 免疫体", tip: "刀枪不入，建议转行做 HR。" },
-    { max: 100, name: "已黑化", tip: "你已经开始 PUA 别人了。" }
-  ];
-
-  var els = {
-    personaChips: document.getElementById("personaChips"),
-    sceneChips: document.getElementById("sceneChips"),
-    customScene: document.getElementById("customScene"),
-    customInput: document.getElementById("customInput"),
-    generateBtn: document.getElementById("generateBtn"),
-    avatar: document.getElementById("avatar"),
-    speaker: document.getElementById("speaker"),
-    mood: document.getElementById("mood"),
-    phrase: document.getElementById("phrase"),
-    truth: document.getElementById("truth"),
-    truthText: document.getElementById("truthText"),
-    revealBtn: document.getElementById("revealBtn"),
-    copyBtn: document.getElementById("copyBtn"),
-    gaugeFill: document.getElementById("gaugeFill"),
-    percent: document.getElementById("percent"),
-    levelName: document.getElementById("levelName"),
-    levelTip: document.getElementById("levelTip"),
-    count: document.getElementById("count"),
-    history: document.getElementById("history"),
-    historyEmpty: document.getElementById("historyEmpty"),
-    resetBtn: document.getElementById("resetBtn"),
-    toast: document.getElementById("toast"),
-    chat: document.getElementById("chat")
+  const els = {
+    fileInput: document.getElementById("fileInput"),
+    uploadTrigger: document.getElementById("uploadTrigger"),
+    uploader: document.getElementById("uploader"),
+    uploadError: document.getElementById("uploadError"),
+    studio: document.getElementById("studio"),
+    previewCanvas: document.getElementById("previewCanvas"),
+    moodGrid: document.getElementById("moodGrid"),
+    moodCount: document.getElementById("moodCount"),
+    downloadCurrent: document.getElementById("downloadCurrent"),
+    downloadAll: document.getElementById("downloadAll"),
+    reupload: document.getElementById("reupload"),
   };
 
-  var state = {
-    persona: "boss",
-    scene: "daily",
-    customText: "",
-    current: null,
-    count: 0,
-    pct: 0,
-    history: [],
-    busy: false,
-    revealed: false
+  const state = {
+    image: null,
+    selectedId: MOODS[0].id,
   };
 
-  function loadState() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      var saved = JSON.parse(raw);
-      if (typeof saved.count === "number") state.count = saved.count;
-      if (typeof saved.pct === "number") state.pct = Math.max(0, Math.min(100, saved.pct));
-      if (typeof saved.customText === "string") state.customText = saved.customText;
-      if (Array.isArray(saved.history)) state.history = saved.history.slice(0, 4);
-    } catch (e) {
-      /* ignore broken storage */
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  function drawCoverImage(ctx, img) {
+    const scale = Math.max(SIZE / img.width, SIZE / img.height);
+    const dw = img.width * scale;
+    const dh = img.height * scale;
+    const dx = (SIZE - dw) / 2;
+    const dy = (SIZE - dh) * 0.4;
+    ctx.drawImage(img, dx, dy, dw, dh);
+  }
+
+  function drawSticker(ctx, sticker) {
+    ctx.save();
+    ctx.translate(sticker.x, sticker.y);
+    ctx.rotate((sticker.r * Math.PI) / 180);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    if (sticker.text) {
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `900 ${sticker.s}px ${getFontFamily()}`;
+      ctx.shadowColor = "rgba(20,22,30,0.45)";
+      ctx.shadowBlur = 10;
+      ctx.fillText(sticker.e, 0, 0);
+    } else {
+      ctx.font = `${sticker.s}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+      ctx.shadowColor = "rgba(20,22,30,0.28)";
+      ctx.shadowBlur = 12;
+      ctx.fillText(sticker.e, 0, 0);
     }
+    ctx.restore();
   }
 
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        count: state.count,
-        pct: state.pct,
-        customText: state.customText,
-        history: state.history.slice(0, 4)
-      }));
-    } catch (e) {
-      /* storage may be unavailable */
+  function getFontFamily() {
+    return '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif';
+  }
+
+  function drawCaption(ctx, mood) {
+    const grad = ctx.createLinearGradient(0, SIZE - 250, 0, SIZE);
+    grad.addColorStop(0, "rgba(16,18,26,0)");
+    grad.addColorStop(1, "rgba(16,18,26,0.72)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, SIZE - 250, SIZE, 250);
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    ctx.fillStyle = "rgba(255,255,255,0.86)";
+    ctx.font = `800 24px ${getFontFamily()}`;
+    ctx.fillText(mood.en, 48, SIZE - 118);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `900 68px ${getFontFamily()}`;
+    ctx.shadowColor = "rgba(0,0,0,0.35)";
+    ctx.shadowBlur = 14;
+    ctx.fillText(mood.name, 46, SIZE - 54);
+    ctx.shadowBlur = 0;
+
+    ctx.font = `600 26px ${getFontFamily()}`;
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.fillText(mood.caption, 48 + measure(ctx, mood.name, `900 68px ${getFontFamily()}`) + 24, SIZE - 58);
+  }
+
+  function measure(ctx, text, font) {
+    const prev = ctx.font;
+    ctx.font = font;
+    const w = ctx.measureText(text).width;
+    ctx.font = prev;
+    return w;
+  }
+
+  function drawFrame(ctx, mood) {
+    ctx.save();
+    ctx.lineJoin = "round";
+    roundRectPath(ctx, 10, 10, SIZE - 20, SIZE - 20, RADIUS + 4);
+    ctx.lineWidth = 22;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+
+    roundRectPath(ctx, 24, 24, SIZE - 48, SIZE - 48, RADIUS - 6);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = mood.accent;
+    ctx.globalAlpha = 0.9;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawMeme(ctx, img, mood) {
+    ctx.clearRect(0, 0, SIZE, SIZE);
+
+    ctx.save();
+    roundRectPath(ctx, 0, 0, SIZE, SIZE, RADIUS);
+    ctx.clip();
+
+    ctx.filter = mood.filter;
+    drawCoverImage(ctx, img);
+    ctx.filter = "none";
+
+    ctx.globalCompositeOperation = mood.overlayMode;
+    ctx.fillStyle = mood.overlay;
+    ctx.fillRect(0, 0, SIZE, SIZE);
+
+    const vignette = ctx.createRadialGradient(SIZE / 2, SIZE / 2, SIZE * 0.35, SIZE / 2, SIZE / 2, SIZE * 0.72);
+    vignette.addColorStop(0, "rgba(0,0,0,0)");
+    vignette.addColorStop(1, "rgba(0,0,0,0.28)");
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, SIZE, SIZE);
+
+    for (const sticker of mood.stickers) {
+      drawSticker(ctx, sticker);
     }
+
+    drawCaption(ctx, mood);
+    ctx.restore();
+
+    drawFrame(ctx, mood);
   }
 
-  function personaById(id) {
-    for (var i = 0; i < PERSONAS.length; i++) {
-      if (PERSONAS[i].id === id) return PERSONAS[i];
+  function renderMeme(canvas, img, mood) {
+    const ctx = canvas.getContext("2d");
+    canvas.width = SIZE;
+    canvas.height = SIZE;
+    drawMeme(ctx, img, mood);
+  }
+
+  function showError(message) {
+    els.uploadError.hidden = false;
+    els.uploadError.textContent = message;
+  }
+
+  function clearError() {
+    els.uploadError.hidden = true;
+    els.uploadError.textContent = "";
+  }
+
+  function loadImageFile(file) {
+    clearError();
+    if (!file) return;
+    if (!/^image\//.test(file.type)) {
+      showError("请选择图片文件（JPG / PNG / WEBP）。");
+      return;
     }
-    return PERSONAS[0];
-  }
-
-  function sceneById(id) {
-    if (id === "custom") return { id: "custom", name: "自定义场景" };
-    for (var i = 0; i < SCENES.length; i++) {
-      if (SCENES[i].id === id) return SCENES[i];
-    }
-    return SCENES[0];
-  }
-
-  function sceneLabel() {
-    if (state.scene === "custom") {
-      var text = state.customText.trim();
-      return text ? "自定义：" + text : "自定义场景";
-    }
-    return sceneById(state.scene).name;
-  }
-
-  function renderChips() {
-    els.personaChips.innerHTML = "";
-    PERSONAS.forEach(function (p) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "chip" + (state.persona === p.id ? " active" : "");
-      btn.setAttribute("aria-pressed", state.persona === p.id ? "true" : "false");
-      btn.innerHTML = p.name + '<span class="chip-sub">' + p.sub + "</span>";
-      btn.addEventListener("click", function () {
-        state.persona = p.id;
-        updateAvatar();
-        renderChips();
-      });
-      els.personaChips.appendChild(btn);
-    });
-
-    els.sceneChips.innerHTML = "";
-    SCENES.forEach(function (s) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "chip" + (state.scene === s.id ? " active" : "");
-      btn.setAttribute("aria-pressed", state.scene === s.id ? "true" : "false");
-      btn.textContent = s.name;
-      btn.addEventListener("click", function () {
-        state.scene = s.id;
-        renderChips();
-      });
-      els.sceneChips.appendChild(btn);
-    });
-
-    var customBtn = document.createElement("button");
-    customBtn.type = "button";
-    customBtn.className = "chip custom-chip" + (state.scene === "custom" ? " active" : "");
-    customBtn.setAttribute("aria-pressed", state.scene === "custom" ? "true" : "false");
-    customBtn.textContent = "+ 自定义场景";
-    customBtn.addEventListener("click", function () {
-      state.scene = "custom";
-      renderChips();
-      if (els.customInput) {
-        els.customInput.focus();
-        var len = els.customInput.value.length;
-        try { els.customInput.setSelectionRange(len, len); } catch (e) { /* ignore */ }
-      }
-    });
-    els.sceneChips.appendChild(customBtn);
-
-    syncCustomScene();
-  }
-
-  function syncCustomScene() {
-    if (!els.customScene) return;
-    els.customScene.classList.toggle("open", state.scene === "custom");
-  }
-
-  function updateAvatar() {
-    var p = personaById(state.persona);
-    els.avatar.textContent = p.mark;
-    els.avatar.style.setProperty("--avatar-bg", p.color);
-    els.avatar.style.background = p.color;
-    els.speaker.textContent = p.name;
-    if (!state.busy) els.mood.textContent = p.mood;
-  }
-
-  function pickPhrase() {
-    var pool = PHRASES.filter(function (item) {
-      return item.p.indexOf(state.persona) !== -1;
-    });
-    if (!pool.length) pool = PHRASES;
-
-    var scoped = pool.filter(function (item) {
-      return item.s.indexOf(state.scene) !== -1;
-    });
-    var candidates = scoped.length ? scoped : pool;
-
-    if (candidates.length > 1 && state.current) {
-      var filtered = candidates.filter(function (item) {
-        return item.t !== state.current.t;
-      });
-      if (filtered.length) candidates = filtered;
-    }
-    return candidates[Math.floor(Math.random() * candidates.length)];
-  }
-
-  function pickCustomTemplate() {
-    var text = state.customText.trim();
-    var pool = CUSTOM_TEMPLATES;
-    if (pool.length > 1 && state.current) {
-      var filtered = pool.filter(function (item) {
-        return item.t.replace(/\{scene\}/g, text) !== state.current.t;
-      });
-      if (filtered.length) pool = filtered;
-    }
-    var tpl = pool[Math.floor(Math.random() * pool.length)];
-    return { t: tpl.t.replace(/\{scene\}/g, text), r: tpl.r };
-  }
-
-  function generate() {
-    if (state.busy) return;
-    state.busy = true;
-    state.revealed = false;
-
-    if (state.scene === "custom" && !state.customText.trim()) {
-      state.busy = false;
-      showToast("先输入一个自定义场景");
-      if (els.customInput) els.customInput.focus();
+    if (file.size > 20 * 1024 * 1024) {
+      showError("图片过大，请上传 20MB 以内的图片。");
       return;
     }
 
-    var p = personaById(state.persona);
-    var label = sceneLabel();
-    updateAvatar();
-    els.mood.textContent = p.mood + " · " + label;
-    els.phrase.classList.remove("placeholder", "pop");
-    els.phrase.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
-    els.truth.classList.remove("revealed");
-    els.truthText.textContent = "先点「翻译一下」，看看这句话到底想表达什么。";
-    els.revealBtn.textContent = "翻译一下";
-    els.revealBtn.disabled = true;
-    els.copyBtn.disabled = true;
-
-    window.setTimeout(function () {
-      var chosen = state.scene === "custom" ? pickCustomTemplate() : pickPhrase();
-      state.current = chosen;
-      els.phrase.textContent = chosen.t;
-      els.phrase.classList.add("pop");
-      els.truthText.textContent = chosen.r;
-
-      state.count += 1;
-      state.pct = Math.min(100, state.pct + 4 + Math.floor(Math.random() * 6));
-      state.history.unshift({ who: p.name + " · " + label, text: chosen.t });
-      state.history = state.history.slice(0, 4);
-
-      els.revealBtn.disabled = false;
-      els.copyBtn.disabled = false;
-      state.busy = false;
-      updateStats();
-      saveState();
-    }, 620);
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      if (!img.width || !img.height) {
+        showError("图片解析失败，请换一张试试。");
+        return;
+      }
+      startStudio(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      showError("图片加载失败，请确认格式后重试。");
+    };
+    img.src = url;
   }
 
-  function revealTruth() {
-    if (!state.current || state.busy) return;
-    state.revealed = !state.revealed;
-    els.truth.classList.toggle("revealed", state.revealed);
-    els.revealBtn.textContent = state.revealed ? "收起翻译" : "翻译一下";
-    if (state.revealed) {
-      els.truthText.textContent = state.current.r;
-    } else {
-      els.truthText.textContent = "先点「翻译一下」，看看这句话到底想表达什么。";
+  function startStudio(img) {
+    state.image = img;
+    buildMoodGrid();
+    els.uploader.hidden = true;
+    els.studio.hidden = false;
+    selectMood(state.selectedId);
+    els.studio.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function buildMoodGrid() {
+    els.moodGrid.innerHTML = "";
+
+    const frag = document.createDocumentFragment();
+    for (const mood of MOODS) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "mood-card";
+      card.dataset.moodId = mood.id;
+      card.style.setProperty("--mood-accent", mood.accent);
+
+      const thumb = document.createElement("div");
+      thumb.className = "mood-card__thumb";
+      const canvas = document.createElement("canvas");
+      canvas.width = 260;
+      canvas.height = 260;
+      thumb.appendChild(canvas);
+
+      const meta = document.createElement("div");
+      meta.className = "mood-card__meta";
+      const nameEl = document.createElement("span");
+      nameEl.className = "mood-card__name";
+      nameEl.textContent = mood.name;
+      const enEl = document.createElement("span");
+      enEl.className = "mood-card__en";
+      enEl.textContent = mood.en;
+      meta.append(nameEl, enEl);
+
+      const badge = document.createElement("span");
+      badge.className = "mood-card__badge";
+      badge.textContent = "✓";
+      badge.setAttribute("aria-hidden", "true");
+
+      card.append(thumb, meta, badge);
+      card.addEventListener("click", () => selectMood(mood.id));
+      frag.appendChild(card);
+
+      const tctx = canvas.getContext("2d");
+      const scale = canvas.width / SIZE;
+      tctx.save();
+      tctx.scale(scale, scale);
+      drawMeme(tctx, state.image, mood);
+      tctx.restore();
+    }
+
+    els.moodGrid.appendChild(frag);
+    els.moodCount.textContent = `${MOODS.length} 种情绪`;
+  }
+
+  function selectMood(id) {
+    const mood = MOODS.find((m) => m.id === id) || MOODS[0];
+    state.selectedId = mood.id;
+
+    for (const card of els.moodGrid.querySelectorAll(".mood-card")) {
+      card.classList.toggle("is-active", card.dataset.moodId === mood.id);
+    }
+
+    if (state.image) {
+      renderMeme(els.previewCanvas, state.image, mood);
     }
   }
 
-  function copyPhrase() {
-    if (!state.current) return;
-    var text = state.current.t;
-    function done() { showToast("已复制，记得转发给同事"); }
-    function fail() { showToast("复制失败，请手动选中"); }
+  function getSelectedMood() {
+    return MOODS.find((m) => m.id === state.selectedId) || MOODS[0];
+  }
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(function () {
-        fallbackCopy(text) ? done() : fail();
-      });
-    } else {
-      fallbackCopy(text) ? done() : fail();
+  function canvasToBlob(canvas) {
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  }
+
+  async function downloadMood(mood) {
+    if (!state.image) return;
+    const canvas = document.createElement("canvas");
+    renderMeme(canvas, state.image, mood);
+    const blob = await canvasToBlob(canvas);
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `emomeme-${mood.id}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  async function downloadAll() {
+    for (let i = 0; i < MOODS.length; i++) {
+      await downloadMood(MOODS[i]);
+      await new Promise((r) => setTimeout(r, 320));
     }
   }
 
-  function fallbackCopy(text) {
-    try {
-      var ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = document.execCommand("copy");
-      document.body.removeChild(ta);
-      return ok;
-    } catch (e) {
-      return false;
-    }
+  function openPicker() {
+    els.fileInput.click();
   }
 
-  function levelFor(pct) {
-    for (var i = 0; i < LEVELS.length; i++) {
-      if (pct <= LEVELS[i].max) return LEVELS[i];
-    }
-    return LEVELS[LEVELS.length - 1];
-  }
-
-  function updateStats() {
-    var level = levelFor(state.pct);
-    els.gaugeFill.style.width = state.pct + "%";
-    els.percent.textContent = state.pct + "%";
-    els.levelName.textContent = level.name;
-    els.levelTip.textContent = level.tip;
-    els.count.textContent = state.count;
-
-    els.history.innerHTML = "";
-    if (!state.history.length) {
-      els.historyEmpty.style.display = "";
-    } else {
-      els.historyEmpty.style.display = "none";
-      state.history.forEach(function (item) {
-        var li = document.createElement("li");
-        var who = document.createElement("span");
-        who.className = "who";
-        who.textContent = item.who;
-        li.appendChild(who);
-        li.appendChild(document.createTextNode("“" + item.text + "”"));
-        els.history.appendChild(li);
-      });
-    }
-  }
-
-  var toastTimer = null;
-  function showToast(msg) {
-    els.toast.textContent = msg;
-    els.toast.classList.add("show");
-    if (toastTimer) window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () {
-      els.toast.classList.remove("show");
-    }, 2000);
-  }
-
-  function resetAll() {
-    state.count = 0;
-    state.pct = 0;
-    state.history = [];
-    state.current = null;
-    state.revealed = false;
-    state.customText = "";
-    if (els.customInput) els.customInput.value = "";
-    els.phrase.textContent = "点击上方按钮，老板即将上线。请做好心理准备。";
-    els.phrase.classList.add("placeholder");
-    els.truth.classList.remove("revealed");
-    els.truthText.textContent = "先点「翻译一下」，看看这句话到底想表达什么。";
-    els.revealBtn.textContent = "翻译一下";
-    els.revealBtn.disabled = true;
-    els.copyBtn.disabled = true;
-    updateStats();
-    saveState();
-    showToast("记录已清空，明天继续努力");
-  }
-
-  els.customInput.addEventListener("input", function () {
-    state.customText = els.customInput.value;
+  els.uploadTrigger.addEventListener("click", openPicker);
+  els.reupload.addEventListener("click", openPicker);
+  els.downloadCurrent.addEventListener("click", () => downloadMood(getSelectedMood()));
+  els.downloadAll.addEventListener("click", downloadAll);
+  els.fileInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) loadImageFile(file);
   });
-  els.customInput.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") {
+
+  const dropZone = els.uploadTrigger;
+  ["dragenter", "dragover"].forEach((evt) => {
+    dropZone.addEventListener(evt, (e) => {
       e.preventDefault();
-      generate();
-    }
+      dropZone.classList.add("is-dragover");
+    });
   });
-
-  els.generateBtn.addEventListener("click", generate);
-  els.revealBtn.addEventListener("click", revealTruth);
-  els.copyBtn.addEventListener("click", copyPhrase);
-  els.resetBtn.addEventListener("click", resetAll);
-
-  document.addEventListener("keydown", function (e) {
-    if (e.code === "Space" && e.target === document.body) {
+  ["dragleave", "dragend"].forEach((evt) => {
+    dropZone.addEventListener(evt, (e) => {
       e.preventDefault();
-      generate();
-    }
+      dropZone.classList.remove("is-dragover");
+    });
+  });
+  dropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("is-dragover");
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) loadImageFile(file);
   });
 
-  loadState();
-  if (els.customInput) els.customInput.value = state.customText;
-  renderChips();
-  updateAvatar();
-  updateStats();
-  if (state.count > 0) {
-    els.phrase.textContent = "你已经在这个系统里待了一会儿了。点击上方按钮，继续接受考验。";
-    els.phrase.classList.add("placeholder");
-  }
+  document.addEventListener("paste", (e) => {
+    if (!els.studio.hidden) return;
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (const item of items) {
+      if (item.type && item.type.startsWith("image/")) {
+        const file = item.getAsFile();
+        if (file) {
+          loadImageFile(file);
+          break;
+        }
+      }
+    }
+  });
 })();
