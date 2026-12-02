@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大厂 PUA 话术系统</title>
+  <meta name="description" content="一个纯属娱乐的大厂职场 PUA 话术生成器，选择对象与场景，生成一句熟悉的职场黑话，并翻译它的真实意思。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="stamp" aria-hidden="true">PUA</div>
+        <div class="brand-text">
+          <h1>大厂 PUA 话术系统</h1>
+          <p>CORPORATE GASLIGHTING GENERATOR</p>
+        </div>
+      </div>
+      <div class="confidential">内部资料 · 请勿外传</div>
+    </header>
+
+    <main class="layout">
+      <section class="panel generator">
+        <div class="step">
+          <div class="step-label"><span class="idx">01</span> 选择 PUA 你的人</div>
+          <div class="chips" id="personaChips" role="group" aria-label="选择角色"></div>
+        </div>
+
+        <div class="step">
+          <div class="step-label"><span class="idx">02</span> 选择事发场景</div>
+          <div class="chips" id="sceneChips" role="group" aria-label="选择场景"></div>
+        </div>
+
+        <button class="generate-btn" id="generateBtn" type="button">
+          <span class="btn-label">生成一句 PUA</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <div class="chat" id="chat">
+          <div class="avatar" id="avatar" style="--avatar-bg:#1f2a24">老</div>
+          <div class="bubble-col">
+            <div class="chat-meta">
+              <span id="speaker">老板</span>
+              <span class="mid-dot">·</span>
+              <span id="mood">正在组织语言</span>
+            </div>
+            <div class="bubble placeholder" id="phrase">点击上方按钮，老板即将上线。请做好心理准备。</div>
+          </div>
+        </div>
+
+        <div class="truth" id="truth" aria-live="polite">
+          <div class="truth-head">
+            <span class="truth-tag">真实意思</span>
+            <span class="truth-hint">老板不会说出口的那句</span>
+          </div>
+          <div class="truth-text" id="truthText">先点「翻译一下」，看看这句话到底想表达什么。</div>
+        </div>
+
+        <div class="actions">
+          <button class="ghost-btn" id="revealBtn" type="button" disabled>翻译一下</button>
+          <button class="ghost-btn" id="copyBtn" type="button" disabled>复制话术</button>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="stat-card">
+          <div class="stat-title">PUA 浓度</div>
+          <div class="gauge" aria-hidden="true"><div class="gauge-fill" id="gaugeFill"></div></div>
+          <div class="stat-row">
+            <span id="levelName">职场萌新</span>
+            <span id="percent">0%</span>
+          </div>
+          <div class="stat-sub" id="levelTip">目前还很清醒，继续保持。</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-title">今日被 PUA</div>
+          <div class="big-num"><span id="count">0</span><span class="unit">次</span></div>
+          <div class="stat-sub">建议：喝口水，深呼吸，继续打工。</div>
+        </div>
+
+        <div class="stat-card history-card">
+          <div class="stat-title">最近被说过</div>
+          <ul id="history" class="history-list"></ul>
+          <div class="empty" id="historyEmpty">还没有记录，先来一句吧。</div>
+          <button class="reset-btn" id="resetBtn" type="button">重置记录</button>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <span>本系统纯属娱乐，请勿对号入座。</span>
+      <span>如感不适，请立刻下班。</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
