@@ -3,76 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EmoMeme · 人像情绪表情包生成器</title>
-  <meta name="description" content="上传一张人像，一键生成 8 种情绪表情包，免费下载。" />
-  <link rel="stylesheet" href="styles.css" />
+  <title>情绪表情包生成器 · 一张人像，百变情绪</title>
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="bg-glow bg-glow--a" aria-hidden="true"></div>
-  <div class="bg-glow bg-glow--b" aria-hidden="true"></div>
+  <div class="bg-orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
 
-  <header class="hero">
-    <div class="hero__brand">
-      <span class="hero__logo">EMO</span>
-      <span class="hero__logo-accent">MEME</span>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo">🎭</span>
+      <div>
+        <h1>情绪表情包生成器</h1>
+        <p>上传一张人像，一键生成整组情绪贴纸</p>
+      </div>
     </div>
-    <h1 class="hero__title">人像情绪表情包生成器</h1>
-    <p class="hero__subtitle">上传一张人像，一键生成 8 种情绪表情包，无水印免费下载</p>
-    <div class="hero__chips">
-      <span>开心</span>
-      <span>悲伤</span>
-      <span>生气</span>
-      <span>震惊</span>
-      <span>害羞</span>
-      <span>酷</span>
-      <span>无语</span>
-      <span>心动</span>
-    </div>
+    <div class="header-badge">纯本地处理 · 图片不上传</div>
   </header>
 
-  <main class="app">
-    <section id="uploader" class="uploader">
-      <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
-      <button id="uploadTrigger" class="uploader__zone" type="button">
-        <span class="uploader__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 16V4" /><path d="m7 9 5-5 5 5" />
-            <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
-          </svg>
-        </span>
-        <span class="uploader__title">点击或拖拽上传人像图片</span>
-        <span class="uploader__hint">支持 JPG / PNG / WEBP，建议正面清晰人像</span>
+  <main class="layout">
+    <section class="panel upload-panel">
+      <div class="panel-head">
+        <h2><span class="step">1</span> 上传你的人像</h2>
+        <button id="resetBtn" class="ghost-btn" type="button">重置</button>
+      </div>
+
+      <label id="dropZone" class="drop-zone" for="fileInput">
+        <input id="fileInput" type="file" accept="image/*" hidden />
+        <div class="drop-inner">
+          <div class="drop-icon">📷</div>
+          <p class="drop-title">点击上传 或 拖拽图片到这里</p>
+          <p class="drop-hint">支持 JPG / PNG / WEBP · 建议使用清晰的正面人像</p>
+        </div>
+        <img id="previewImg" class="preview-img" alt="人像预览" />
+      </label>
+
+      <div class="controls">
+        <div class="control-row">
+          <label for="tiltRange">倾斜幅度 <b id="tiltValue">中</b></label>
+          <input id="tiltRange" type="range" min="0" max="2" value="1" step="1" />
+        </div>
+        <div class="control-row">
+          <label for="zoomRange">特写程度 <b id="zoomValue">标准</b></label>
+          <input id="zoomRange" type="range" min="1" max="2" value="1" step="0.05" />
+        </div>
+      </div>
+
+      <button id="generateBtn" class="primary-btn" type="button" disabled>
+        <span class="btn-label">生成表情包</span>
+        <span class="btn-spinner" aria-hidden="true"></span>
       </button>
-      <p id="uploadError" class="uploader__error" hidden></p>
+      <p class="tip">点击任意贴纸可查看大图并下载</p>
     </section>
 
-    <section id="studio" class="studio" hidden>
-      <div class="studio__preview">
-        <div class="preview-card">
-          <canvas id="previewCanvas" class="preview-canvas" width="720" height="720"></canvas>
+    <section class="panel gallery-panel">
+      <div class="panel-head">
+        <h2><span class="step">2</span> 你的情绪贴纸</h2>
+        <div class="gallery-actions">
+          <button id="downloadAllBtn" class="ghost-btn" type="button" disabled>全部下载</button>
+          <button id="downloadSheetBtn" class="ghost-btn" type="button" disabled>下载拼图</button>
         </div>
-        <div class="preview-actions">
-          <button id="downloadCurrent" class="btn btn--primary" type="button">下载这张</button>
-          <button id="downloadAll" class="btn btn--ghost" type="button">全部下载</button>
-          <button id="reupload" class="btn btn--ghost" type="button">换一张</button>
-        </div>
-        <p class="preview-tip">点击右侧情绪卡片可切换预览，下载为高清 PNG。</p>
       </div>
 
-      <div class="studio__moods">
-        <div class="moods__head">
-          <h2>选择情绪</h2>
-          <span id="moodCount" class="moods__count"></span>
-        </div>
-        <div id="moodGrid" class="mood-grid"></div>
+      <div id="emptyState" class="empty-state">
+        <div class="empty-emoji">🙂 😡 😭 🤔 😏</div>
+        <p>上传人像后点击「生成表情包」，这里会出现一整组情绪贴纸</p>
       </div>
+
+      <div id="gallery" class="gallery" hidden></div>
     </section>
   </main>
 
-  <footer class="footer">
-    <p>图片仅在本设备浏览器内处理，不会上传到任何服务器。</p>
-  </footer>
+  <div id="lightbox" class="lightbox" hidden>
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="关闭">✕</button>
+    <div class="lightbox-body">
+      <img id="lightboxImg" alt="表情包大图" />
+      <div class="lightbox-info">
+        <span id="lightboxName"></span>
+        <button id="lightboxDownload" class="primary-btn small" type="button">下载这张</button>
+      </div>
+    </div>
+  </div>
 
-  <script src="app.js"></script>
+  <div id="toast" class="toast" hidden></div>
+
+  <footer class="site-footer">所有渲染在浏览器本地完成，你的照片不会离开这台设备</footer>
+
+  <script src="./app.js"></script>
 </body>
 </html>
