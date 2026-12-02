@@ -1,116 +1,1677 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>大厂 PUA 话术系统</title>
-  <meta name="description" content="一个纯属娱乐的大厂职场 PUA 话术生成器，选择对象与场景，生成一句熟悉的职场黑话，并翻译它的真实意思。" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="stylesheet" href="./style.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>大厂甩锅系统 · BLAME SHIFTING SIMULATOR</title>
+<style>
+  :root {
+    --bg: #06080d;
+    --panel: rgba(17, 22, 33, 0.82);
+    --panel-solid: #0e131e;
+    --chat: #0b101a;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --text: #e8edf7;
+    --muted: #8892a6;
+    --muted-2: #5d677c;
+    --red: #ff4655;
+    --red-soft: #ff7a85;
+    --teal: #2dd4bf;
+    --amber: #fbbf24;
+    --blue: #5b8cff;
+    --blue-deep: #2b5cff;
+    --violet: #a78bfa;
+    --radius: 20px;
+    --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(900px 600px at 12% -10%, rgba(43, 92, 255, 0.20), transparent 60%),
+      radial-gradient(800px 600px at 100% 0%, rgba(255, 70, 85, 0.13), transparent 55%),
+      radial-gradient(700px 700px at 50% 120%, rgba(45, 212, 191, 0.10), transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(circle at 50% 40%, #000 30%, transparent 85%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  ::selection { background: rgba(91, 140, 255, 0.4); }
+
+  /* ---------- screens ---------- */
+  .screen { position: fixed; inset: 0; z-index: 2; display: none; }
+  .screen.active { display: block; }
+
+  /* ---------- landing ---------- */
+  #landing {
+    overflow-y: auto;
+    display: none;
+  }
+  #landing.active { display: block; }
+
+  .landing-wrap {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    position: relative;
+  }
+
+  .brand-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    letter-spacing: 0.42em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 26px;
+    animation: rise .7s .05s both;
+  }
+  .brand-line .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 14px var(--red);
+    animation: pulse 1.6s infinite;
+  }
+
+  .hero-title {
+    font-size: clamp(46px, 9vw, 104px);
+    line-height: 0.95;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    text-align: center;
+    background: linear-gradient(180deg, #ffffff 20%, #9fb2d8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: rise .8s .12s both;
+  }
+  .hero-title .accent {
+    background: linear-gradient(120deg, #ff4655, #ff8a5b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-sub {
+    margin-top: 20px;
+    font-size: clamp(14px, 2vw, 17px);
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    text-align: center;
+    animation: rise .8s .22s both;
+  }
+
+  .hero-slogan {
+    margin-top: 30px;
+    max-width: 560px;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.9;
+    color: #aab4c8;
+    animation: rise .8s .32s both;
+  }
+  .hero-slogan b { color: var(--text); font-weight: 700; }
+
+  .rule-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    width: min(680px, 100%);
+    margin-top: 38px;
+    animation: rise .8s .42s both;
+  }
+  .rule-item {
+    background: rgba(255,255,255,0.035);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 15px;
+    text-align: left;
+  }
+  .rule-item .k {
+    font-size: 11px; letter-spacing: .18em; color: var(--muted-2);
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .rule-item .v { font-size: 13px; line-height: 1.55; color: #c3cbdb; }
+
+  .start-zone {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    animation: rise .8s .52s both;
+    width: min(520px, 100%);
+  }
+
+  .name-input-wrap {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 6px 6px 6px 16px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .name-input-wrap:focus-within {
+    border-color: rgba(91,140,255,.6);
+    box-shadow: 0 0 0 4px rgba(91,140,255,.12);
+  }
+  .name-input-wrap label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .name-input-wrap input {
+    flex: 1; min-width: 0;
+    background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 15px; font-family: var(--font);
+    padding: 10px 4px;
+  }
+  .name-input-wrap input::placeholder { color: var(--muted-2); }
+
+  .btn-primary {
+    width: 100%;
+    border: none; cursor: pointer;
+    padding: 18px 24px;
+    border-radius: 14px;
+    font-family: var(--font);
+    font-size: 16px; font-weight: 800; letter-spacing: 0.06em;
+    color: #fff;
+    background: linear-gradient(135deg, #ff4655, #ff6b3d);
+    box-shadow: 0 14px 40px -12px rgba(255, 70, 85, 0.7), inset 0 1px 0 rgba(255,255,255,0.25);
+    transition: transform .15s, box-shadow .2s, filter .2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 20px 50px -12px rgba(255, 70, 85, 0.8), inset 0 1px 0 rgba(255,255,255,0.3); }
+  .btn-primary:active { transform: translateY(0) scale(.99); }
+
+  .fine-print { font-size: 11px; color: var(--muted-2); letter-spacing: .05em; text-align: center; }
+
+  .landing-foot {
+    margin-top: 40px;
+    font-size: 11px;
+    color: var(--muted-2);
+    letter-spacing: 0.14em;
+    animation: rise .8s .6s both;
+  }
+
+  /* ---------- game ---------- */
+  .game-wrap {
+    height: 100%;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 18px;
+    max-width: 1360px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  .chat-card {
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #0d121d, #0a0f18);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 30px 80px -30px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.04);
+    min-height: 0;
+  }
+
+  .chat-header {
+    display: flex; align-items: center; gap: 13px;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255,255,255,0.02);
+    flex-shrink: 0;
+  }
+  .chat-avatar {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #ff4655, #ff8a3d);
+    display: grid; place-items: center;
+    font-weight: 900; font-size: 18px; color: #fff;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 6px 18px -6px rgba(255,70,85,0.7);
+    flex-shrink: 0;
+  }
+  .chat-head-info { min-width: 0; flex: 1; }
+  .chat-head-info h2 { font-size: 15px; font-weight: 800; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-head-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 11.5px; color: var(--muted); }
+  .live-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    color: var(--red-soft); font-weight: 800; font-size: 10.5px; letter-spacing: .1em;
+  }
+  .live-badge .pulse {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--red);
+    box-shadow: 0 0 8px var(--red);
+    animation: pulse 1.3s infinite;
+  }
+  .head-right { display: flex; gap: 6px; }
+  .head-chip {
+    font-size: 11px; color: var(--muted); padding: 6px 10px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: rgba(255,255,255,0.02);
+    white-space: nowrap;
+  }
+  .head-chip b { color: var(--text); }
+
+  .mobile-stat {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255,255,255,0.02);
+    flex-shrink: 0;
+  }
+  .mobile-stat .ms-label { font-size: 10.5px; color: var(--muted-2); letter-spacing: .1em; white-space: nowrap; }
+  .mobile-stat .ms-track { flex: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .mobile-stat .ms-fill { height: 100%; width: 45%; border-radius: 999px; background: linear-gradient(90deg,#2dd4bf,#fbbf24); transition: width .6s cubic-bezier(.2,.8,.2,1), background .4s; }
+  .mobile-stat .ms-val { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 24px; text-align: right; }
+  .mobile-stat .ms-round { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .chat-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 22px 12px;
+    display: flex; flex-direction: column; gap: 16px;
+    min-height: 0;
+    scroll-behavior: smooth;
+    overscroll-behavior: contain;
+  }
+  .chat-body::-webkit-scrollbar { width: 8px; }
+  .chat-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 8px; }
+  .chat-body::-webkit-scrollbar-track { background: transparent; }
+
+  .msg-row { display: flex; gap: 10px; align-items: flex-start; animation: msgIn .38s cubic-bezier(.2,.8,.2,1) both; max-width: 100%; }
+  .msg-row.you { flex-direction: row-reverse; }
+
+  .msg-avatar {
+    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 800; color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+    margin-top: 2px;
+  }
+
+  .msg-content { min-width: 0; max-width: 78%; }
+  .msg-row.you .msg-content { display: flex; flex-direction: column; align-items: flex-end; }
+
+  .msg-name { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
+  .msg-row.you .msg-name { flex-direction: row-reverse; }
+  .msg-name .role-tag {
+    font-size: 9.5px; padding: 1.5px 6px; border-radius: 5px;
+    background: rgba(255,255,255,0.06); color: var(--muted-2);
+    letter-spacing: .04em;
+  }
+  .msg-name .nm { font-weight: 700; color: #b9c3d6; }
+
+  .bubble {
+    padding: 11px 14px;
+    border-radius: 14px;
+    border-top-left-radius: 4px;
+    font-size: 13.5px;
+    line-height: 1.62;
+    color: #d7deec;
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(255,255,255,0.06);
+    word-break: break-word;
+  }
+  .msg-row.you .bubble {
+    background: linear-gradient(135deg, #2b5cff, #4d7cff);
+    border: 1px solid rgba(120,160,255,0.5);
+    color: #fff;
+    border-top-left-radius: 14px;
+    border-top-right-radius: 4px;
+    box-shadow: 0 8px 24px -12px rgba(43,92,255,0.9);
+  }
+  .bubble .hl { color: var(--red-soft); font-weight: 700; }
+  .msg-row.you .bubble .hl { color: #ffd9dd; }
+
+  .sys-msg {
+    align-self: center;
+    max-width: 86%;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--muted-2);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    padding: 7px 14px;
+    border-radius: 999px;
+    animation: msgIn .4s both;
+  }
+  .sys-msg.alert { color: #ffb3b9; border-color: rgba(255,70,85,0.28); background: rgba(255,70,85,0.08); }
+
+  .divider {
+    display: flex; align-items: center; gap: 14px;
+    margin: 6px 0 2px;
+    color: var(--muted-2);
+    font-size: 11px; letter-spacing: .16em; white-space: nowrap;
+    animation: msgIn .4s both;
+  }
+  .divider::before, .divider::after {
+    content: ""; height: 1px; flex: 1;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  }
+  .divider .act { color: #9fb0cc; }
+
+  .typing-row { display: flex; gap: 10px; align-items: center; animation: msgIn .3s both; }
+  .typing-bubble {
+    display: inline-flex; gap: 5px; align-items: center;
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 13px 16px; border-radius: 14px; border-top-left-radius: 4px;
+  }
+  .typing-bubble span {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--muted);
+    animation: typing 1.2s infinite;
+  }
+  .typing-bubble span:nth-child(2) { animation-delay: .18s; }
+  .typing-bubble span:nth-child(3) { animation-delay: .36s; }
+
+  /* ---------- choices ---------- */
+  .chat-footer {
+    border-top: 1px solid var(--line);
+    padding: 14px 18px 18px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(0,0,0,0.12));
+    flex-shrink: 0;
+  }
+  .footer-label {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; letter-spacing: .16em; color: var(--muted-2);
+    margin-bottom: 11px; text-transform: uppercase;
+  }
+  .footer-label .hint { letter-spacing: .04em; color: var(--muted-2); text-transform: none; }
+  .choices { display: flex; flex-direction: column; gap: 9px; }
+
+  .choice {
+    position: relative;
+    text-align: left;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.028);
+    border-radius: 13px;
+    padding: 13px 15px;
+    color: var(--text);
+    font-family: var(--font);
+    transition: transform .14s, border-color .2s, background .2s, box-shadow .2s;
+    overflow: hidden;
+  }
+  .choice::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--rc, var(--blue)); opacity: .85;
+  }
+  .choice:hover {
+    transform: translateX(3px);
+    border-color: rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.05);
+    box-shadow: 0 12px 30px -18px rgba(0,0,0,0.9);
+  }
+  .choice:active { transform: translateX(3px) scale(.995); }
+  .choice-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .choice-tag { font-size: 10.5px; font-weight: 800; letter-spacing: .04em; color: var(--rc, var(--blue)); }
+  .choice-rate { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .choice-rate b { color: #c8d2e6; }
+  .choice-text { font-size: 13px; line-height: 1.55; color: #d3dbeb; }
+  .choice-foot { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 10.5px; color: var(--muted-2); }
+  .risk-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rc); box-shadow: 0 0 8px var(--rc); }
+
+  .choices.locked { pointer-events: none; opacity: .45; }
+
+  .footer-status {
+    display: none;
+    align-items: center; justify-content: center; gap: 9px;
+    padding: 16px; font-size: 12px; color: var(--muted);
+    letter-spacing: .1em;
+  }
+  .footer-status.show { display: flex; }
+  .spinner {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.15); border-top-color: var(--blue);
+    animation: spin .7s linear infinite;
+  }
+
+  /* ---------- HUD ---------- */
+  .hud {
+    display: flex; flex-direction: column; gap: 14px;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .hud::-webkit-scrollbar { width: 6px; }
+  .hud::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 6px; }
+
+  .hud-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+
+  .id-card { display: flex; align-items: center; gap: 12px; }
+  .id-avatar {
+    width: 48px; height: 48px; border-radius: 13px;
+    background: linear-gradient(135deg, #2b5cff, #6d9bff);
+    display: grid; place-items: center;
+    font-size: 16px; font-weight: 900; color: #fff;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 8px 20px -8px rgba(43,92,255,0.9);
+    flex-shrink: 0;
+  }
+  .id-info { min-width: 0; }
+  .id-name { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+  .id-name .lv { font-size: 9.5px; font-weight: 800; color: var(--teal); background: rgba(45,212,191,0.12); padding: 2px 7px; border-radius: 5px; letter-spacing: .06em; }
+  .id-role { font-size: 11.5px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .hud-label { font-size: 10.5px; letter-spacing: .2em; color: var(--muted-2); text-transform: uppercase; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .hud-label .rt { letter-spacing: .04em; text-transform: none; color: var(--muted); }
+
+  .pot-wrap { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 12px; }
+  .pot-num { font-size: 46px; font-weight: 900; line-height: .9; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; transition: color .3s; }
+  .pot-unit { font-size: 12px; color: var(--muted); margin-left: 4px; font-weight: 600; }
+  .pot-status { font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 8px; letter-spacing: .04em; }
+
+  .pot-track {
+    height: 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.07);
+    overflow: hidden; position: relative;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .pot-fill {
+    height: 100%; width: 45%; border-radius: 999px;
+    background: linear-gradient(90deg, #2dd4bf, #fbbf24);
+    transition: width .7s cubic-bezier(.2,.8,.2,1), background .5s;
+    position: relative;
+    box-shadow: 0 0 18px -2px currentColor;
+  }
+  .pot-fill::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 2.2s infinite linear;
+  }
+  .pot-ticks { display: flex; justify-content: space-between; margin-top: 7px; font-size: 9.5px; color: var(--muted-2); letter-spacing: .05em; }
+
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .stat-box { background: rgba(255,255,255,0.035); border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px; }
+  .stat-box .sk { font-size: 10px; color: var(--muted-2); letter-spacing: .08em; margin-bottom: 5px; }
+  .stat-box .sv { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .stat-box .sv small { font-size: 11px; color: var(--muted); font-weight: 600; margin-left: 2px; }
+
+  .rounds { display: flex; gap: 6px; margin-top: 4px; }
+  .round-pip { flex: 1; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.09); transition: background .3s, box-shadow .3s; }
+  .round-pip.done { background: var(--blue); box-shadow: 0 0 10px -1px var(--blue); }
+  .round-pip.current { background: var(--amber); box-shadow: 0 0 10px -1px var(--amber); animation: pulse 1.6s infinite; }
+  .round-caption { margin-top: 11px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+  .round-caption b { color: var(--text); }
+
+  .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 190px; overflow-y: auto; }
+  .log-list::-webkit-scrollbar { width: 4px; }
+  .log-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+  .log-empty { font-size: 11.5px; color: var(--muted-2); line-height: 1.6; }
+  .log-item { display: flex; gap: 8px; font-size: 11.5px; line-height: 1.45; animation: msgIn .3s both; }
+  .log-item .ic { width: 6px; height: 6px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+  .log-item.win .ic { background: var(--teal); box-shadow: 0 0 8px var(--teal); }
+  .log-item.lose .ic { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .log-item.neutral .ic { background: var(--muted); }
+  .log-item .tx { color: #aeb8ca; }
+  .log-item .tx b { color: var(--text); }
+
+  .hint-card { font-size: 11.5px; line-height: 1.65; color: var(--muted); }
+  .hint-card b { color: #c7d0e0; }
+
+  /* ---------- toast ---------- */
+  .toast-layer { position: fixed; top: 26px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 10px; align-items: center; pointer-events: none; }
+  .toast {
+    padding: 12px 22px; border-radius: 12px;
+    font-size: 13px; font-weight: 800; letter-spacing: .06em;
+    backdrop-filter: blur(12px);
+    border: 1px solid;
+    animation: toastIn .35s cubic-bezier(.2,.9,.2,1) both;
+    box-shadow: 0 18px 50px -18px rgba(0,0,0,0.9);
+    display: flex; align-items: center; gap: 9px;
+  }
+  .toast.win { background: rgba(9, 40, 36, 0.92); border-color: rgba(45,212,191,0.45); color: #6ee7d5; }
+  .toast.lose { background: rgba(48, 12, 16, 0.92); border-color: rgba(255,70,85,0.5); color: #ff9aa2; }
+  .toast.safe { background: rgba(43, 33, 8, 0.92); border-color: rgba(251,191,36,0.45); color: #fcd34d; }
+  .toast .tnum { font-variant-numeric: tabular-nums; opacity: .85; font-weight: 700; }
+
+  /* ---------- result ---------- */
+  #result { overflow-y: auto; }
+  .result-wrap { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 40px 20px; position: relative; z-index: 2; }
+  .result-card {
+    width: min(660px, 100%);
+    background: linear-gradient(180deg, rgba(20,26,40,0.95), rgba(10,14,22,0.97));
+    border: 1px solid var(--line-strong);
+    border-radius: 24px;
+    padding: 40px 36px 34px;
+    text-align: center;
+    box-shadow: 0 40px 100px -40px rgba(0,0,0,0.9);
+    animation: rise .6s both;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent, var(--blue)), transparent);
+  }
+  .result-eyebrow { font-size: 11px; letter-spacing: .32em; color: var(--muted-2); text-transform: uppercase; }
+  .result-rank {
+    margin-top: 8px;
+    font-size: clamp(34px, 7vw, 54px);
+    font-weight: 900; letter-spacing: -0.02em; line-height: 1.1;
+    background: linear-gradient(180deg, #fff, #a9b6d0);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .result-title { margin-top: 12px; font-size: 15px; color: #c3cbdb; font-weight: 700; }
+  .result-desc { margin-top: 16px; font-size: 13.5px; line-height: 1.85; color: #98a3b8; max-width: 480px; margin-left: auto; margin-right: auto; }
+
+  .result-meter { margin: 30px auto 0; max-width: 420px; }
+  .result-meter .rm-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted-2); letter-spacing: .12em; margin-bottom: 9px; }
+  .result-meter .rm-head b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+  .rs-box { background: rgba(255,255,255,0.04); border: 1px solid var(--line); border-radius: 14px; padding: 16px 10px; }
+  .rs-box .rk { font-size: 10px; color: var(--muted-2); letter-spacing: .12em; margin-bottom: 8px; }
+  .rs-box .rv { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .rs-box .rv small { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  .result-actions { display: flex; gap: 12px; margin-top: 30px; }
+  .btn-ghost {
+    flex: 1; cursor: pointer;
+    padding: 15px; border-radius: 13px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--line-strong);
+    color: var(--text); font-family: var(--font);
+    font-size: 14px; font-weight: 700; letter-spacing: .04em;
+    transition: background .2s, transform .14s;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.09); transform: translateY(-1px); }
+  .btn-ghost.primary {
+    background: linear-gradient(135deg, #ff4655, #ff6b3d);
+    border-color: transparent; color: #fff;
+    box-shadow: 0 14px 40px -16px rgba(255,70,85,0.8);
+  }
+  .btn-ghost.primary:hover { filter: brightness(1.06); }
+
+  /* ---------- animations ---------- */
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  @keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-12px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    15% { transform: translateX(-7px) rotate(-.3deg); }
+    30% { transform: translateX(6px) rotate(.3deg); }
+    45% { transform: translateX(-5px); }
+    60% { transform: translateX(4px); }
+    75% { transform: translateX(-2px); }
+  }
+  body.shake { animation: shake .5s cubic-bezier(.36,.07,.19,.97); }
+
+  .flash-red { position: fixed; inset: 0; z-index: 50; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(255,70,85,0.35)); opacity: 0; }
+  .flash-red.on { animation: flashOn .6s ease-out; }
+  @keyframes flashOn { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 980px) {
+    body { overflow: auto; }
+    #game { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .game-wrap {
+      height: auto;
+      min-height: 100%;
+      grid-template-columns: 1fr;
+      padding: 12px;
+      gap: 12px;
+    }
+    .mobile-stat { display: flex; }
+    .chat-card { height: calc(100dvh - 24px); min-height: 520px; }
+    .hud { overflow: visible; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .hud .hud-card.wide { grid-column: 1 / -1; }
+    .hud .hud-card.log-card { grid-column: 1 / -1; }
+    .hint-card { display: none; }
+    .chat-header { padding: 12px 14px; }
+    .chat-body { padding: 16px 14px 10px; gap: 13px; }
+  }
+
+  @media (max-width: 640px) {
+    .game-wrap { padding: 8px; gap: 10px; }
+    .chat-card { height: calc(100dvh - 16px); border-radius: 16px; }
+    .head-right { display: none; }
+    .chat-head-info h2 { font-size: 13.5px; }
+    .msg-content { max-width: 84%; }
+    .bubble { font-size: 13px; }
+    .chat-footer { padding: 11px 12px 14px; }
+    .choice { padding: 11px 12px; }
+    .choice-text { font-size: 12.5px; }
+    .hud { grid-template-columns: 1fr; }
+    .hud .hud-card { padding: 14px; }
+    .id-card { display: flex; }
+    .stat-row { margin-top: 12px; }
+    .rule-grid { grid-template-columns: 1fr; }
+    .hero-slogan { font-size: 14px; }
+    .result-card { padding: 30px 20px 26px; }
+    .result-actions { flex-direction: column; }
+    .landing-wrap { padding: 34px 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
 </head>
 <body>
-  <div class="paper-grain" aria-hidden="true"></div>
 
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <div class="stamp" aria-hidden="true">PUA</div>
-        <div class="brand-text">
-          <h1>大厂 PUA 话术系统</h1>
-          <p>CORPORATE GASLIGHTING GENERATOR</p>
+<div class="flash-red" id="flashRed"></div>
+<div class="toast-layer" id="toastLayer"></div>
+
+<!-- ============ LANDING ============ -->
+<div class="screen active" id="landing">
+  <div class="landing-wrap">
+    <div class="brand-line"><span class="dot"></span>COSMO 大厂生存模拟器</div>
+    <h1 class="hero-title">大厂<span class="accent">甩锅</span>系统</h1>
+    <div class="hero-sub">BLAME SHIFTING SIMULATOR</div>
+    <p class="hero-slogan">
+      凌晨两点四十七，线上服务炸了，群里 <b>99+</b> 条消息全在 @你。<br />
+      你是后端开发，一个还没转正的<b>背锅候选人</b>。<br />
+      用一口流利的大厂黑话，把锅甩出去，活到复盘会结束。
+    </p>
+
+    <div class="rule-grid">
+      <div class="rule-item">
+        <div class="k">Rule 01</div>
+        <div class="v">每次回应都会影响你的背锅值，甩锅成功降，甩锅失败升。</div>
+      </div>
+      <div class="rule-item">
+        <div class="k">Rule 02</div>
+        <div class="v">背锅值冲到 100，直接喜提 N+1，游戏结束。</div>
+      </div>
+      <div class="rule-item">
+        <div class="k">Rule 03</div>
+        <div class="v">撑过 8 幕质询，你就是本季度最佳甩锅之星。</div>
+      </div>
+    </div>
+
+    <div class="start-zone">
+      <div class="name-input-wrap">
+        <label for="playerName">你的花名</label>
+        <input id="playerName" maxlength="8" placeholder="小明" autocomplete="off" />
+      </div>
+      <button class="btn-primary" id="startBtn">进入应急群，开始甩锅</button>
+      <div class="fine-print">本模拟器纯属娱乐，请勿在真实工作群中模仿</div>
+    </div>
+
+    <div class="landing-foot">JUST FOR FUN · NO ONE ACTUALLY GOT OPTIMIZED</div>
+  </div>
+</div>
+
+<!-- ============ GAME ============ -->
+<div class="screen" id="game">
+  <div class="game-wrap">
+    <section class="chat-card">
+      <header class="chat-header">
+        <div class="chat-avatar">急</div>
+        <div class="chat-head-info">
+          <h2>【P0】交易核心链路故障应急群</h2>
+          <div class="chat-head-meta">
+            <span class="live-badge"><span class="pulse"></span>LIVE</span>
+            <span id="memberCount">12 人</span>
+            <span>·</span>
+            <span>事故持续中</span>
+          </div>
+        </div>
+        <div class="head-right">
+          <div class="head-chip">第 <b id="headerRound">1</b> / 8 幕</div>
+        </div>
+      </header>
+
+      <div class="mobile-stat" id="mobileStat">
+        <span class="ms-label">背锅值</span>
+        <div class="ms-track"><div class="ms-fill" id="msFill"></div></div>
+        <span class="ms-val" id="msVal">45</span>
+        <span class="ms-round" id="msRound">1 / 8</span>
+      </div>
+
+      <div class="chat-body" id="chatBody"></div>
+
+      <footer class="chat-footer">
+        <div class="footer-label" id="footerLabel">
+          <span>选择你的回应</span>
+          <span class="hint">点击话术发送到群里</span>
+        </div>
+        <div class="choices" id="choices"></div>
+        <div class="footer-status" id="footerStatus">
+          <span class="spinner"></span>
+          <span id="footerStatusText">正在判定甩锅结果…</span>
+        </div>
+      </footer>
+    </section>
+
+    <aside class="hud">
+      <div class="hud-card">
+        <div class="id-card">
+          <div class="id-avatar" id="idAvatar">明</div>
+          <div class="id-info">
+            <div class="id-name"><span id="idName">小明</span><span class="lv">P5</span></div>
+            <div class="id-role" id="idRole">后端开发 · 交易中台 · 工号 A-1024</div>
+          </div>
         </div>
       </div>
-      <div class="confidential">内部资料 · 请勿外传</div>
-    </header>
 
-    <main class="layout">
-      <section class="panel generator">
-        <div class="step">
-          <div class="step-label"><span class="idx">01</span> 选择 PUA 你的人</div>
-          <div class="chips" id="personaChips" role="group" aria-label="选择角色"></div>
+      <div class="hud-card">
+        <div class="hud-label"><span>背锅值</span><span class="rt" id="potTrend">危险区</span></div>
+        <div class="pot-wrap">
+          <div class="pot-num" id="potNum" style="color:#fbbf24">45</div>
+          <div class="pot-status" id="potStatus">有点慌</div>
         </div>
-
-        <div class="step">
-          <div class="step-label"><span class="idx">02</span> 选择事发场景</div>
-          <div class="chips" id="sceneChips" role="group" aria-label="选择场景"></div>
-          <div class="custom-scene" id="customScene">
-            <input
-              id="customInput"
-              type="text"
-              maxlength="24"
-              autocomplete="off"
-              placeholder="输入你的场景，例如：年会表演、写周报、周末值班…"
-              aria-label="自定义场景"
-            />
-            <span class="custom-hint">回车即可生成</span>
+        <div class="pot-track"><div class="pot-fill" id="potFill"></div></div>
+        <div class="pot-ticks"><span>0 清白</span><span>50</span><span>100 优化</span></div>
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="sk">甩锅力</div>
+            <div class="sv" id="scoreNum">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="sk">成功率</div>
+            <div class="sv" id="rateNum">-<small></small></div>
           </div>
         </div>
+      </div>
 
-        <button class="generate-btn" id="generateBtn" type="button">
-          <span class="btn-label">生成一句 PUA</span>
-          <span class="btn-arrow" aria-hidden="true">→</span>
-        </button>
+      <div class="hud-card">
+        <div class="hud-label"><span>事故进度</span><span class="rt" id="roundText">第 1 幕</span></div>
+        <div class="rounds" id="roundPips"></div>
+        <div class="round-caption"><span>当前节点</span><b id="roundName">凌晨告警</b></div>
+      </div>
 
-        <div class="chat" id="chat">
-          <div class="avatar" id="avatar" style="--avatar-bg:#1f2a24">老</div>
-          <div class="bubble-col">
-            <div class="chat-meta">
-              <span id="speaker">老板</span>
-              <span class="mid-dot">·</span>
-              <span id="mood">正在组织语言</span>
-            </div>
-            <div class="bubble placeholder" id="phrase">点击上方按钮，老板即将上线。请做好心理准备。</div>
-          </div>
+      <div class="hud-card log-card">
+        <div class="hud-label"><span>战报</span><span class="rt" id="logCount">0 条</span></div>
+        <div class="log-list" id="logList">
+          <div class="log-empty">还没有操作记录。<br />每一次甩锅，都会被记在这一夜的事故档案里。</div>
         </div>
+      </div>
 
-        <div class="truth" id="truth" aria-live="polite">
-          <div class="truth-head">
-            <span class="truth-tag">真实意思</span>
-            <span class="truth-hint">老板不会说出口的那句</span>
-          </div>
-          <div class="truth-text" id="truthText">先点「翻译一下」，看看这句话到底想表达什么。</div>
-        </div>
-
-        <div class="actions">
-          <button class="ghost-btn" id="revealBtn" type="button" disabled>翻译一下</button>
-          <button class="ghost-btn" id="copyBtn" type="button" disabled>复制话术</button>
-        </div>
-      </section>
-
-      <aside class="sidebar">
-        <div class="stat-card">
-          <div class="stat-title">PUA 浓度</div>
-          <div class="gauge" aria-hidden="true"><div class="gauge-fill" id="gaugeFill"></div></div>
-          <div class="stat-row">
-            <span id="levelName">职场萌新</span>
-            <span id="percent">0%</span>
-          </div>
-          <div class="stat-sub" id="levelTip">目前还很清醒，继续保持。</div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-title">今日被 PUA</div>
-          <div class="big-num"><span id="count">0</span><span class="unit">次</span></div>
-          <div class="stat-sub">建议：喝口水，深呼吸，继续打工。</div>
-        </div>
-
-        <div class="stat-card history-card">
-          <div class="stat-title">最近被说过</div>
-          <ul id="history" class="history-list"></ul>
-          <div class="empty" id="historyEmpty">还没有记录，先来一句吧。</div>
-          <button class="reset-btn" id="resetBtn" type="button">重置记录</button>
-        </div>
-      </aside>
-    </main>
-
-    <footer class="foot">
-      <span>本系统纯属娱乐，请勿对号入座。</span>
-      <span>如感不适，请立刻下班。</span>
-    </footer>
+      <div class="hud-card hint-card">
+        <b>生存提示：</b>甩锅成功率越高的选项，翻车代价往往越大。稳住，别让人看出你慌了。
+      </div>
+    </aside>
   </div>
+</div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- ============ RESULT ============ -->
+<div class="screen" id="result">
+  <div class="result-wrap">
+    <div class="result-card" id="resultCard">
+      <div class="result-eyebrow">INCIDENT REVIEW · 事故复盘结果</div>
+      <div class="result-rank" id="resultRank">甩锅高手</div>
+      <div class="result-title" id="resultTitle"></div>
+      <p class="result-desc" id="resultDesc"></p>
 
-  <script src="./app.js" defer></script>
+      <div class="result-meter">
+        <div class="rm-head"><span>最终背锅值</span><b id="rmVal">0 / 100</b></div>
+        <div class="pot-track"><div class="pot-fill" id="resultFill"></div></div>
+      </div>
+
+      <div class="result-stats">
+        <div class="rs-box"><div class="rk">甩锅成功</div><div class="rv" id="rsWin">0<small> 次</small></div></div>
+        <div class="rs-box"><div class="rk">甩锅失败</div><div class="rv" id="rsLose">0<small> 次</small></div></div>
+        <div class="rs-box"><div class="rk">甩锅力</div><div class="rv" id="rsScore">0</div></div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn-ghost" id="shareBtn">复制我的结局</button>
+        <button class="btn-ghost primary" id="retryBtn">再甩一次</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     CAST
+  ============================================================ */
+  const CAST = {
+    ops:  { name: "老陈", role: "运维", color: "#38bdf8", bg: "linear-gradient(135deg,#0ea5e9,#38bdf8)", initial: "陈" },
+    pm:   { name: "阿May", role: "产品", color: "#f472b6", bg: "linear-gradient(135deg,#db2777,#f472b6)", initial: "产" },
+    qa:   { name: "小雨", role: "测试", color: "#a78bfa", bg: "linear-gradient(135deg,#7c3aed,#a78bfa)", initial: "测" },
+    fe:   { name: "大鹏", role: "前端", color: "#fbbf24", bg: "linear-gradient(135deg,#d97706,#fbbf24)", initial: "前" },
+    algo: { name: "王博", role: "算法", color: "#34d399", bg: "linear-gradient(135deg,#059669,#34d399)", initial: "算" },
+    op:   { name: "Luna", role: "运营", color: "#fb7185", bg: "linear-gradient(135deg,#e11d48,#fb7185)", initial: "运" },
+    boss: { name: "王总", role: "CTO", color: "#ff4655", bg: "linear-gradient(135deg,#dc2626,#ff4655)", initial: "总" },
+    prev: { name: "张三", role: "前任·已离职", color: "#94a3b8", bg: "linear-gradient(135deg,#475569,#94a3b8)", initial: "张" },
+    hr:   { name: "Grace", role: "HR", color: "#cbd5e1", bg: "linear-gradient(135deg,#64748b,#cbd5e1)", initial: "H" }
+  };
+
+  /* ============================================================
+     STORY  —  8 acts
+  ============================================================ */
+  const STORY = [
+    {
+      title: "凌晨告警",
+      messages: [
+        { type: "system", alert: true, text: "【P0 告警】02:47 核心交易接口 5xx 错误率 98%，已持续 6 分钟，值班群自动拉响警报。" },
+        { from: "ops", text: "你们交易服务是不是挂了？网关这边全线 502，我看后端请求全在超时。" }
+      ],
+      choices: [
+        {
+          tag: "甩锅 · 运维", risk: "中", rc: "#38bdf8", rate: 0.6,
+          text: "陈哥，我这边服务日志是健康的，请求根本打不进来，先看看网关转发规则是不是被人动过？",
+          success: { delta: -14, replies: [{ from: "ops", text: "……行，我先去翻网关配置。你们别乱动，等我消息。" }] },
+          fail: { delta: 20, replies: [{ from: "ops", text: "网关配置三天没动过。我把监控截图发群里了，是你们 pod 一直在 OOM 重启。" }] }
+        },
+        {
+          tag: "稳妥 · 先止损", risk: "低", rc: "#2dd4bf", rate: 1,
+          text: "别急，我先把这个版本回滚掉，把流量稳住，其他事等恢复再说。",
+          success: { delta: 6, replies: [{ from: "ops", text: "行，动作快点，我这边先给你限流挡一下。" }] },
+          fail: { delta: 6, replies: [] }
+        },
+        {
+          tag: "反问 · 全员", risk: "高", rc: "#ff4655", rate: 0.35,
+          text: "这个点谁在发布？先查一下今晚的变更记录吧，别一上来就说是后端的问题。",
+          success: { delta: -22, replies: [{ from: "ops", text: "查到了，配置中心今晚有个灰度推送，跟你们服务版本正好撞了。" }, { from: "pm", text: "……这个推送谁批的？" }] },
+          fail: { delta: 30, replies: [{ from: "ops", text: "变更记录我扒完了，今晚一条都没有。只有你们服务的告警。" }] }
+        }
+      ]
+    },
+    {
+      title: "产品问责",
+      messages: [
+        { type: "system", text: "02:58 产品经理阿May 被拉进群。" },
+        { from: "pm", text: "这个下单功能昨天刚上线，今天就出这么大的事，你们上线前到底测没测？" }
+      ],
+      choices: [
+        {
+          tag: "甩锅 · 产品", risk: "中", rc: "#f472b6", rate: 0.7,
+          text: "May 姐，需求文档里压根没写高并发下的库存回滚逻辑，我是严格按文档实现的。",
+          success: { delta: -12, replies: [{ from: "pm", text: "……文档这块我回头补。先把线上恢复了，别耽误事。" }] },
+          fail: { delta: 16, replies: [{ from: "pm", text: "文档没写你就不会问吗？上线前评审你也在场的。" }] }
+        },
+        {
+          tag: "甩锅 · 测试", risk: "中", rc: "#a78bfa", rate: 0.55,
+          text: "这个场景测试用例里根本没有覆盖，测试那边给的结论是通过。",
+          success: { delta: -15, replies: [{ from: "pm", text: "那待会儿把测试也拉进来，一起看看到底漏在哪。" }] },
+          fail: { delta: 18, replies: [{ from: "pm", text: "别急着甩测试，先说你自己的问题。" }] }
+        },
+        {
+          tag: "认怂 · 自保", risk: "低", rc: "#2dd4bf", rate: 1,
+          text: "是我这边漏了一个边界场景，我马上修，复盘的时候我会说清楚。",
+          success: { delta: 8, replies: [{ from: "pm", text: "行吧，先修复。态度是好的。" }] },
+          fail: { delta: 8, replies: [] }
+        }
+      ]
+    },
+    {
+      title: "测试对质",
+      messages: [
+        { type: "system", text: "03:05 测试小雨 进群，并甩出一张截图。" },
+        { from: "qa", text: "这个 OOM 场景我上周就提过 bug，工单号 QA-2231，当时你标的是「无法复现」直接关掉了。" }
+      ],
+      choices: [
+        {
+          tag: "甩锅 · 环境", risk: "高", rc: "#a78bfa", rate: 0.45,
+          text: "我本地和测试环境确实复现不了，线上数据量差好几个量级，这属于环境差异，不是代码问题。",
+          success: { delta: -18, replies: [{ from: "qa", text: "……那这个得单独评估线上压测了，我记一下。" }] },
+          fail: { delta: 25, replies: [{ from: "qa", text: "复现不了就把单子关了？流程上应该挂起吧。" }] }
+        },
+        {
+          tag: "甩锅 · 流程", risk: "中", rc: "#38bdf8", rate: 0.6,
+          text: "当时那个工单没走冒烟验证流程，我以为是环境波动，流程本身也有漏洞。",
+          success: { delta: -12, replies: [{ from: "qa", text: "流程这块确实也有问题，回头我提个改进。" }] },
+          fail: { delta: 15, replies: [{ from: "qa", text: "工单是你亲手关的，锅别往流程上甩。" }] }
+        },
+        {
+          tag: "认怂 · 认罚", risk: "低", rc: "#2dd4bf", rate: 1,
+          text: "这单确实是我处理得不严谨，我认，复盘写进去。",
+          success: { delta: 10, replies: [{ from: "qa", text: "认就行，那咱把复现步骤补上。" }] },
+          fail: { delta: 10, replies: [] }
+        }
+      ]
+    },
+    {
+      title: "运维反扑",
+      messages: [
+        { type: "system", text: "03:12 运维老陈 把监控大图贴进了群里。" },
+        { from: "ops", text: "大家看这张图，内存曲线从昨晚开始一路爬升，典型的你们代码里的内存泄漏。别再提网关的事了。" }
+      ],
+      choices: [
+        {
+          tag: "甩锅 · 第三方", risk: "高", rc: "#38bdf8", rate: 0.4,
+          text: "这个泄漏的对象是接的第三方风控 SDK 创建的，我去找他们厂商要个说法。",
+          success: { delta: -25, replies: [{ from: "ops", text: "……那这个得让采购那边也跟进一下供应商。" }, { from: "pm", text: "又是第三方，这个月第几回了。" }] },
+          fail: { delta: 30, replies: [{ from: "ops", text: "SDK 版本半年前就定了，一直好好的，怎么今天才泄漏？" }] }
+        },
+        {
+          tag: "甩锅 · 运营", risk: "中", rc: "#fb7185", rate: 0.55,
+          text: "昨晚运营搞了个秒杀活动，流量是平时的三十倍，这属于容量规划没跟上，运营也没提前报备。",
+          success: { delta: -14, replies: [{ from: "ops", text: "流量这块确实没提前报备，运营也跑不掉。" }, { from: "op", text: "……我以为你们能扛住。" }] },
+          fail: { delta: 18, replies: [{ from: "ops", text: "限流是我给你配的，是你们自己没扛住。" }] }
+        },
+        {
+          tag: "认怂 · 排查", risk: "低", rc: "#2dd4bf", rate: 1,
+          text: "行，我拉个内存快照看看，先定位再说。",
+          success: { delta: 9, replies: [{ from: "ops", text: "动作快，我这边先给你们扩容撑着。" }] },
+          fail: { delta: 9, replies: [] }
+        }
+      ]
+    },
+    {
+      title: "前端撇清",
+      messages: [
+        { type: "system", text: "03:20 前端大鹏 在群里冒泡。" },
+        { from: "fe", text: "用户端一直在报错，说接口返回的字段是 null。这个是不是你们后端悄悄改了结构没通知？" }
+      ],
+      choices: [
+        {
+          tag: "甩锅 · 前端", risk: "中", rc: "#fbbf24", rate: 0.65,
+          text: "这个字段本来就可能为 null，前端没做兜底判断直接取值，崩了不能算后端的。",
+          success: { delta: -13, replies: [{ from: "fe", text: "……行吧，我加个兼容处理。" }] },
+          fail: { delta: 17, replies: [{ from: "fe", text: "接口文档里写的必填，你改了我当然不知道。" }] }
+        },
+        {
+          tag: "甩锅 · 文档", risk: "中", rc: "#38bdf8", rate: 0.5,
+          text: "字段口径上周评审就改了，是文档更新没同步到前端，这锅不在我。",
+          success: { delta: -16, replies: [{ from: "fe", text: "行，那我按新文档改。" }] },
+          fail: { delta: 20, replies: [{ from: "fe", text: "评审会上你也没强调啊，我怎么记得住。" }] }
+        },
+        {
+          tag: "认怂 · 兼容", risk: "低", rc: "#2dd4bf", rate: 1,
+          text: "接口这块我没做好兼容，先加个默认值兜住。",
+          success: { delta: 11, replies: [{ from: "fe", text: "尽快，用户那边真的顶不住了。" }] },
+          fail: { delta: 11, replies: [] }
+        }
+      ]
+    },
+    {
+      title: "老板下场",
+      messages: [
+        { type: "system", text: "03:35 群里安静了两秒。CTO 王总 发话了。" },
+        { from: "boss", text: "都别吵了。现在三点半，用户投诉已经上了热搜。我就问一句：这个锅，谁来背？" }
+      ],
+      choices: [
+        {
+          tag: "甩锅 · 前任", risk: "中", rc: "#94a3b8", rate: 0.7,
+          text: "这块核心逻辑是张三在职时写的，我接手时没有交接文档，改动风险根本评估不了。",
+          success: { delta: -16, replies: [{ from: "boss", text: "……张三都走半年了。行，交接流程让 HR 和你们主管去复盘。" }, { from: "hr", text: "收到，我来拉个交接规范。" }] },
+          fail: { delta: 22, replies: [{ from: "boss", text: "张三走了半年你还没摸清代码？这本身就是你的问题。" }] }
+        },
+        {
+          tag: "甩锅 · 组织", risk: "高", rc: "#ff4655", rate: 0.45,
+          text: "王总，我一个人维护三条业务线还兼着值班，这种资源投入下出事是迟早的，这是架构和编制的问题。",
+          success: { delta: -24, replies: [{ from: "boss", text: "……编制的事我记下了。先把线上稳住，别的之后再谈。" }] },
+          fail: { delta: 28, replies: [{ from: "boss", text: "别跟我谈资源。先把你的活干明白，再说别的。" }] }
+        },
+        {
+          tag: "扛下 · 表态", risk: "低", rc: "#2dd4bf", rate: 1,
+          text: "王总，这次是我没守住，我先把问题解决，复盘我来牵头。",
+          success: { delta: 14, replies: [{ from: "boss", text: "……态度可以。但别光说不练，我要看到结果。" }] },
+          fail: { delta: 14, replies: [] }
+        }
+      ]
+    },
+    {
+      title: "寻找替罪羊",
+      messages: [
+        { type: "system", text: "03:50 事故暂时稳住。距离复盘会还有十分钟，这是把锅彻底送走的最后机会。" },
+        { from: "pm", text: "待会儿复盘会，你准备怎么讲？总得给个能写进报告的根因吧。" }
+      ],
+      choices: [
+        {
+          tag: "甩锅 · 外包", risk: "中", rc: "#fbbf24", rate: 0.5,
+          text: "这次线上变更其实是外包团队协助执行的，操作规范上出了偏差，我们内部代码是没问题的。",
+          success: { delta: -20, replies: [{ from: "pm", text: "……外包？那我让采购把他们负责人也叫上。" }, { type: "system", text: "外包团队被连夜拉进了复盘群，故事线成立。" }] },
+          fail: { delta: 26, replies: [{ from: "boss", text: "少来这套。核心代码外包根本碰不到，你当我不知道？" }] }
+        },
+        {
+          tag: "甩锅 · 算法", risk: "中", rc: "#34d399", rate: 0.55,
+          text: "这次流量洪峰是算法组临时上的推荐策略，直接把交易服务压垮了，他们是源头。",
+          success: { delta: -18, replies: [{ from: "algo", text: "……这个策略确实是昨晚临时上的，我认这一部分。" }, { from: "boss", text: "算法也跑不掉，一起写整改。" }] },
+          fail: { delta: 23, replies: [{ from: "algo", text: "我们策略有独立限流，是你们自己没做服务隔离。" }] }
+        },
+        {
+          tag: "甩锅 · 历史债", risk: "高", rc: "#38bdf8", rate: 0.45,
+          text: "这属于早年架构设计的历史遗留问题，单体服务没做隔离，换谁来维护都一样会炸。",
+          success: { delta: -22, replies: [{ from: "boss", text: "……架构这块确实得做个专项治理了。报告里单列一条。" }] },
+          fail: { delta: 27, replies: [{ from: "boss", text: "历史债不是你今天的免死金牌。别拿旧账糊弄我。" }] }
+        }
+      ]
+    },
+    {
+      title: "终极复盘会",
+      messages: [
+        { type: "system", text: "04:10 事故复盘会开始，投影上是你写的事故报告。所有人都在等你开口。" },
+        { from: "boss", text: "最后十分钟，你来讲讲这次事故的根本原因。说清楚，别绕。" }
+      ],
+      choices: [
+        {
+          tag: "完美甩锅 · 终局", risk: "高", rc: "#ff4655", rate: 0.5,
+          text: "根因已定位：第三方 SDK 内存泄漏，叠加运营未报备的秒杀流量，以及缺失的变更演练流程。我是最早发现并处置的人。",
+          success: { delta: -30, replies: [{ from: "boss", text: "……结论清晰，责任方都写进报告。散会。" }, { type: "system", text: "报告定稿。你的名字，出现在了「处置及时」那一栏。" }] },
+          fail: { delta: 35, replies: [{ from: "boss", text: "报告里怎么没有你自己的部分？你当在座的都是傻子？" }] }
+        },
+        {
+          tag: "揽责 · 体面背锅", risk: "低", rc: "#2dd4bf", rate: 1,
+          text: "根因在我。我漏了边界场景的测试，也低估了流量，改进方案我来落地，责任我承担。",
+          success: { delta: 18, replies: [{ from: "boss", text: "……行。敢认就还有救，整改方案明天给我。" }, { from: "hr", text: "这个态度，我先记一笔。" }] },
+          fail: { delta: 18, replies: [] }
+        },
+        {
+          tag: "法不责众 · 终局", risk: "高", rc: "#a78bfa", rate: 0.4,
+          text: "这次是多个团队协同失效：产品没定义、测试没覆盖、运维没预警、算法没隔离、运营没报备。不能只算我一个人的。",
+          success: { delta: -26, replies: [{ from: "boss", text: "……行，那每个团队都给我写一份整改。今天谁也别想跑。" }, { type: "system", text: "锅被均匀地摊开了。虽然不体面，但你活下来了。" }] },
+          fail: { delta: 32, replies: [{ from: "boss", text: "你倒是挺会把大家拉下水。这锅本来是你的。" }] }
+        }
+      ]
+    }
+  ];
+
+  /* ============================================================
+     STATE
+  ============================================================ */
+  const state = {
+    name: "小明",
+    round: 0,
+    backpot: 45,
+    score: 0,
+    win: 0,
+    lose: 0,
+    logs: [],
+    playing: false
+  };
+
+  const MAX_ROUNDS = STORY.length;
+  const $ = (id) => document.getElementById(id);
+
+  const el = {
+    landing: $("landing"), game: $("game"), result: $("result"),
+    nameInput: $("playerName"), startBtn: $("startBtn"),
+    chatBody: $("chatBody"), choices: $("choices"),
+    footerLabel: $("footerLabel"), footerStatus: $("footerStatus"), footerStatusText: $("footerStatusText"),
+    memberCount: $("memberCount"), headerRound: $("headerRound"),
+    idAvatar: $("idAvatar"), idName: $("idName"), idRole: $("idRole"),
+    potNum: $("potNum"), potFill: $("potFill"), potStatus: $("potStatus"), potTrend: $("potTrend"),
+    msFill: $("msFill"), msVal: $("msVal"), msRound: $("msRound"),
+    scoreNum: $("scoreNum"), rateNum: $("rateNum"),
+    roundPips: $("roundPips"), roundText: $("roundText"), roundName: $("roundName"),
+    logList: $("logList"), logCount: $("logCount"),
+    toastLayer: $("toastLayer"), flashRed: $("flashRed"),
+    resultRank: $("resultRank"), resultTitle: $("resultTitle"), resultDesc: $("resultDesc"),
+    rmVal: $("rmVal"), resultFill: $("resultFill"), resultCard: $("resultCard"),
+    rsWin: $("rsWin"), rsLose: $("rsLose"), rsScore: $("rsScore"),
+    shareBtn: $("shareBtn"), retryBtn: $("retryBtn")
+  };
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ============================================================
+     SCREEN
+  ============================================================ */
+  function showScreen(id) {
+    [el.landing, el.game, el.result].forEach((s) => s.classList.remove("active"));
+    $(id).classList.add("active");
+  }
+
+  /* ============================================================
+     MESSAGE RENDERING
+  ============================================================ */
+  function scrollBottom() {
+    requestAnimationFrame(() => {
+      el.chatBody.scrollTo({ top: el.chatBody.scrollHeight, behavior: "smooth" });
+    });
+  }
+
+  function appendSystem(text, alert) {
+    const d = document.createElement("div");
+    d.className = "sys-msg" + (alert ? " alert" : "");
+    d.textContent = text;
+    el.chatBody.appendChild(d);
+    scrollBottom();
+    return d;
+  }
+
+  function appendDivider(text) {
+    const d = document.createElement("div");
+    d.className = "divider";
+    const s = document.createElement("span");
+    s.className = "act";
+    s.textContent = text;
+    d.appendChild(s);
+    el.chatBody.appendChild(d);
+    scrollBottom();
+    return d;
+  }
+
+  function appendMessage(msg) {
+    const isYou = msg.from === "you";
+    const cast = isYou
+      ? { name: state.name, role: "后端", bg: "linear-gradient(135deg,#2b5cff,#6d9bff)", initial: (state.name || "我").slice(0, 1), color: "#5b8cff" }
+      : CAST[msg.from] || CAST.ops;
+
+    const row = document.createElement("div");
+    row.className = "msg-row" + (isYou ? " you" : "");
+
+    const av = document.createElement("div");
+    av.className = "msg-avatar";
+    av.style.background = cast.bg;
+    av.textContent = cast.initial;
+
+    const content = document.createElement("div");
+    content.className = "msg-content";
+
+    const nameRow = document.createElement("div");
+    nameRow.className = "msg-name";
+    const nm = document.createElement("span");
+    nm.className = "nm";
+    nm.textContent = isYou ? state.name + "（你）" : cast.name;
+    const role = document.createElement("span");
+    role.className = "role-tag";
+    role.textContent = cast.role;
+    nameRow.appendChild(nm);
+    nameRow.appendChild(role);
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.innerHTML = msg.html || escapeHtml(msg.text);
+
+    content.appendChild(nameRow);
+    content.appendChild(bubble);
+    row.appendChild(av);
+    row.appendChild(content);
+    el.chatBody.appendChild(row);
+    scrollBottom();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function showTyping(from) {
+    const cast = CAST[from] || CAST.ops;
+    const row = document.createElement("div");
+    row.className = "typing-row";
+    row.dataset.typing = "1";
+    const av = document.createElement("div");
+    av.className = "msg-avatar";
+    av.style.background = cast.bg;
+    av.textContent = cast.initial;
+    const b = document.createElement("div");
+    b.className = "typing-bubble";
+    b.innerHTML = "<span></span><span></span><span></span>";
+    row.appendChild(av);
+    row.appendChild(b);
+    el.chatBody.appendChild(row);
+    scrollBottom();
+    return row;
+  }
+
+  async function pushNpc(msg) {
+    const typing = showTyping(msg.from);
+    await sleep(520 + Math.random() * 280);
+    typing.remove();
+    appendMessage(msg);
+    await sleep(160);
+  }
+
+  /* ============================================================
+     HUD
+  ============================================================ */
+  function potColor(v) {
+    if (v <= 30) return "#2dd4bf";
+    if (v <= 60) return "#fbbf24";
+    if (v <= 85) return "#ff8a3d";
+    return "#ff4655";
+  }
+  function potGradient(v) {
+    if (v <= 30) return "linear-gradient(90deg,#0ea5a4,#2dd4bf)";
+    if (v <= 60) return "linear-gradient(90deg,#2dd4bf,#fbbf24)";
+    if (v <= 85) return "linear-gradient(90deg,#fbbf24,#ff6b3d)";
+    return "linear-gradient(90deg,#ff6b3d,#ff4655)";
+  }
+  function potWord(v) {
+    if (v <= 15) return "稳如老狗";
+    if (v <= 30) return "云淡风轻";
+    if (v <= 50) return "有点慌";
+    if (v <= 70) return "锅快到顶了";
+    if (v <= 85) return "汗流浃背";
+    return "命悬一线";
+  }
+
+  function animateNumber(node, from, to, dur) {
+    const t0 = performance.now();
+    function step(t) {
+      const p = clamp((t - t0) / dur, 0, 1);
+      const e = 1 - Math.pow(1 - p, 3);
+      node.textContent = Math.round(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(step);
+      else node.textContent = to;
+    }
+    requestAnimationFrame(step);
+  }
+
+  let lastPot = state.backpot;
+
+  function updateHUD(animate) {
+    const v = state.backpot;
+    el.potNum.style.color = potColor(v);
+    el.potFill.style.width = clamp(v, 0, 100) + "%";
+    el.potFill.style.background = potGradient(v);
+    el.potFill.style.color = potColor(v);
+
+    if (animate) {
+      animateNumber(el.potNum, lastPot, v, 520);
+    } else {
+      el.potNum.textContent = v;
+    }
+    lastPot = v;
+
+    el.potStatus.textContent = potWord(v);
+    el.potStatus.style.color = potColor(v);
+    el.potStatus.style.background = hexA(potColor(v), 0.12);
+    el.potTrend.textContent = v <= 30 ? "安全区" : v <= 60 ? "观察区" : "危险区";
+
+    el.msFill.style.width = clamp(v, 0, 100) + "%";
+    el.msFill.style.background = potGradient(v);
+    el.msVal.textContent = v;
+    el.msVal.style.color = potColor(v);
+    el.msRound.textContent = Math.min(state.round + 1, MAX_ROUNDS) + " / " + MAX_ROUNDS;
+
+    el.scoreNum.textContent = state.score;
+    const total = state.win + state.lose;
+    if (total > 0) {
+      el.rateNum.innerHTML = Math.round((state.win / total) * 100) + "<small>%</small>";
+    } else {
+      el.rateNum.innerHTML = "-<small></small>";
+    }
+
+    el.headerRound.textContent = Math.min(state.round + 1, MAX_ROUNDS);
+    el.roundText.textContent = "第 " + Math.min(state.round + 1, MAX_ROUNDS) + " 幕";
+    el.roundName.textContent = STORY[Math.min(state.round, MAX_ROUNDS - 1)].title;
+
+    renderPips();
+  }
+
+  function renderPips() {
+    el.roundPips.innerHTML = "";
+    for (let i = 0; i < MAX_ROUNDS; i++) {
+      const p = document.createElement("div");
+      p.className = "round-pip" + (i < state.round ? " done" : i === state.round ? " current" : "");
+      el.roundPips.appendChild(p);
+    }
+  }
+
+  function hexA(hex, a) {
+    const h = hex.replace("#", "");
+    const r = parseInt(h.substring(0, 2), 16);
+    const g = parseInt(h.substring(2, 4), 16);
+    const b = parseInt(h.substring(4, 6), 16);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  /* ============================================================
+     LOG
+  ============================================================ */
+  function addLog(text, kind) {
+    state.logs.push({ text, kind });
+    el.logList.innerHTML = "";
+    state.logs.slice().reverse().forEach((l) => {
+      const item = document.createElement("div");
+      item.className = "log-item " + (l.kind || "neutral");
+      const ic = document.createElement("span");
+      ic.className = "ic";
+      const tx = document.createElement("span");
+      tx.className = "tx";
+      tx.innerHTML = l.text;
+      item.appendChild(ic);
+      item.appendChild(tx);
+      el.logList.appendChild(item);
+    });
+    el.logCount.textContent = state.logs.length + " 条";
+  }
+
+  /* ============================================================
+     TOAST
+  ============================================================ */
+  function toast(kind, delta) {
+    const t = document.createElement("div");
+    t.className = "toast " + kind;
+    const label = kind === "win" ? "甩锅成功" : kind === "safe" ? "稳妥回应" : "甩锅失败";
+    const d = delta > 0 ? "+" + delta : "" + delta;
+    t.innerHTML = `<span>${label}</span><span class="tnum" style="opacity:.9">背锅值 ${d}</span>`;
+    el.toastLayer.appendChild(t);
+    setTimeout(() => {
+      t.style.transition = "opacity .3s, transform .3s";
+      t.style.opacity = "0";
+      t.style.transform = "translateY(-10px)";
+      setTimeout(() => t.remove(), 320);
+    }, 1900);
+  }
+
+  function flashRed() {
+    el.flashRed.classList.remove("on");
+    void el.flashRed.offsetWidth;
+    el.flashRed.classList.add("on");
+    document.body.classList.remove("shake");
+    void document.body.offsetWidth;
+    document.body.classList.add("shake");
+    setTimeout(() => document.body.classList.remove("shake"), 600);
+  }
+
+  /* ============================================================
+     GAME FLOW
+  ============================================================ */
+  function resetState() {
+    state.round = 0;
+    state.backpot = 45;
+    state.score = 0;
+    state.win = 0;
+    state.lose = 0;
+    state.logs = [];
+    state.playing = true;
+    lastPot = 45;
+  }
+
+  function startGame() {
+    const raw = (el.nameInput.value || "").trim();
+    state.name = raw ? raw.slice(0, 8) : "小明";
+    resetState();
+
+    el.idName.textContent = state.name;
+    el.idAvatar.textContent = (state.name || "我").slice(0, 1);
+    const num = 1024 + Math.floor(Math.random() * 8000);
+    el.idRole.textContent = "后端开发 · 交易中台 · 工号 A-" + num;
+
+    el.chatBody.innerHTML = "";
+    el.choices.innerHTML = "";
+    el.logList.innerHTML = '<div class="log-empty">还没有操作记录。<br />每一次甩锅，都会被记在这一夜的事故档案里。</div>';
+    el.logCount.textContent = "0 条";
+
+    showScreen("game");
+    updateHUD(false);
+    el.memberCount.textContent = "12 人";
+
+    setTimeout(() => playRound(), 260);
+  }
+
+  async function playRound() {
+    const r = STORY[state.round];
+    updateHUD(false);
+
+    el.choices.innerHTML = "";
+    el.footerLabel.style.display = "none";
+    el.footerStatus.classList.add("show");
+    el.footerStatusText.textContent = "第 " + (state.round + 1) + " 幕 · 事件推进中…";
+
+    appendDivider("第 " + (state.round + 1) + " 幕 · " + r.title);
+    await sleep(240);
+
+    for (const m of r.messages) {
+      if (m.type === "system") {
+        appendSystem(m.text, m.alert);
+        await sleep(620);
+      } else {
+        await pushNpc(m);
+      }
+    }
+
+    presentChoices(r);
+  }
+
+  function presentChoices(round) {
+    el.choices.innerHTML = "";
+    el.choices.classList.remove("locked");
+    el.footerStatus.classList.remove("show");
+    el.footerLabel.style.display = "flex";
+    el.footerLabel.children[1].textContent = "点击话术发送到群里";
+
+    round.choices.forEach((c) => {
+      const card = document.createElement("button");
+      card.className = "choice";
+      card.style.setProperty("--rc", c.rc);
+      const pct = Math.round(c.rate * 100);
+      const rateHtml = c.rate >= 1
+        ? `<span class="choice-rate">稳妥 · <b>无风险</b></span>`
+        : `<span class="choice-rate">成功率 <b>${pct}%</b></span>`;
+      const riskText = { "低": "风险较低", "中": "风险中等", "高": "高风险" }[c.risk] || "风险中等";
+      card.innerHTML = `
+        <div class="choice-top">
+          <span class="choice-tag">${escapeHtml(c.tag)}</span>
+          ${rateHtml}
+        </div>
+        <div class="choice-text">「${escapeHtml(c.text)}」</div>
+        <div class="choice-foot"><span class="risk-dot"></span>${riskText}</div>
+      `;
+      card.addEventListener("click", () => handleChoice(c));
+      el.choices.appendChild(card);
+    });
+
+    scrollBottom();
+  }
+
+  async function handleChoice(choice) {
+    if (!state.playing) return;
+    state.playing = false;
+
+    // rate >= 1 视为「稳妥回应」：不掷骰、不计入甩锅胜负、不涨甩锅力
+    const safe = choice.rate >= 1;
+
+    el.choices.classList.add("locked");
+    el.footerLabel.style.display = "none";
+    el.footerStatus.classList.add("show");
+    el.footerStatusText.textContent = safe ? "正在发送回应…" : "正在判定甩锅结果…";
+
+    appendMessage({ from: "you", text: choice.text });
+    await sleep(650 + Math.random() * 350);
+
+    const win = safe ? true : Math.random() < choice.rate;
+    const outcome = win ? choice.success : choice.fail;
+
+    state.backpot = clamp(state.backpot + outcome.delta, 0, 100);
+
+    if (!safe) {
+      if (win) {
+        state.win++;
+        state.score += Math.abs(Math.min(0, outcome.delta)) * 10 + 40;
+      } else {
+        state.lose++;
+      }
+    }
+
+    el.footerStatusText.textContent = safe
+      ? "群里的反应…"
+      : win ? "甩锅成功，正在送达…" : "甩锅失败，场面一度尴尬…";
+    await sleep(420);
+
+    updateHUD(true);
+    if (safe) {
+      toast("safe", outcome.delta);
+    } else {
+      toast(win ? "win" : "lose", outcome.delta);
+      if (!win) flashRed();
+    }
+
+    const tagTxt = escapeHtml(choice.tag.replace(" · ", " → "));
+    const logPrefix = safe
+      ? "<b>稳妥回应</b> · "
+      : win ? "<b>甩锅成功</b> · " : "<b>甩锅失败</b> · ";
+    addLog(
+      logPrefix + tagTxt +
+      "（背锅值 " + (outcome.delta > 0 ? "+" : "") + outcome.delta + "）",
+      safe ? "neutral" : win ? "win" : "lose"
+    );
+
+    el.footerStatusText.textContent = "群里的反应…";
+
+    if (outcome.replies && outcome.replies.length) {
+      for (const m of outcome.replies) {
+        if (m.type === "system") {
+          appendSystem(m.text);
+          await sleep(560);
+        } else {
+          await pushNpc(m);
+        }
+      }
+    }
+
+    await sleep(500);
+
+    if (state.backpot >= 100) {
+      endGame(true);
+      return;
+    }
+
+    state.round++;
+    if (state.round >= MAX_ROUNDS) {
+      endGame(false);
+      return;
+    }
+
+    state.playing = true;
+    updateHUD(false);
+    await sleep(280);
+    playRound();
+  }
+
+  /* ============================================================
+     END
+  ============================================================ */
+  function rankOf(bp) {
+    if (bp <= 0) return {
+      rank: "不粘锅 · 传人", accent: "#2dd4bf",
+      title: "锅到你面前，自动绕行。",
+      desc: "你从凌晨的暴雨里全身而退，报告里只留下「处置及时」四个字。同事开始怀疑你是不是会点什么。第二天，隔壁组悄悄来问你有没有开课。"
+    };
+    if (bp <= 20) return {
+      rank: "太极宗师", accent: "#2dd4bf",
+      title: "以柔克刚，借力打力。",
+      desc: "八幕质询，锅在你的话术里被推来推去，最后稳稳落在别人桌上。总监拍着你的肩说「这次反应很快」，你微笑点头，深藏功与名。"
+    };
+    if (bp <= 40) return {
+      rank: "甩锅高手", accent: "#5b8cff",
+      title: "深谙职场生存之道。",
+      desc: "你成功地让大部分人相信，这事跟你的关系不大。虽然裤腿上还沾着一点锅灰，但至少，今晚的复盘会你能坐着开完。"
+    };
+    if (bp <= 60) return {
+      rank: "职场老油条", accent: "#fbbf24",
+      title: "锅背一半，甩一半。",
+      desc: "一场事故下来，你和锅各退一步。报告里你的名字出现了两次，一次在「问题」里，一次在「改进」里。不好不坏，属于大厂标准结局。"
+    };
+    if (bp <= 80) return {
+      rank: "资深背锅侠", accent: "#ff8a3d",
+      title: "锅从天降，躲闪不及。",
+      desc: "你已经很努力地把锅往外推了，但架不住每个人都在往回推。最后报告定稿：主要责任，你。次要责任，还是你。"
+    };
+    if (bp < 100) return {
+      rank: "命悬一线", accent: "#ff4655",
+      title: "明天记得早点到公司。",
+      desc: "复盘会结束时，HR 在门口对你笑了一下。那个笑容你解读了很久，最后决定今晚先把简历更新了，有备无患。"
+    };
+    return {
+      rank: "年度最佳背锅侠", accent: "#ff4655",
+      title: "恭喜你，喜提 N+1。",
+      desc: "所有锅最终都稳稳落在了你一个人身上。你成了这次事故报告里唯一的主角。收拾工位的时候，同事们都来跟你握手，没人敢看你的眼睛。"
+    };
+  }
+
+  function endGame(blown) {
+    state.playing = false;
+    const bp = blown ? 100 : state.backpot;
+    if (blown) state.backpot = 100;
+    const info = rankOf(bp);
+
+    el.resultCard.style.setProperty("--accent", info.accent);
+    el.resultRank.textContent = info.rank;
+    el.resultRank.style.background = "linear-gradient(180deg,#fff," + info.accent + ")";
+    el.resultRank.style.webkitBackgroundClip = "text";
+    el.resultRank.style.backgroundClip = "text";
+    el.resultRank.style.color = "transparent";
+    el.resultTitle.textContent = info.title;
+    el.resultDesc.textContent = info.desc;
+
+    el.rmVal.textContent = bp + " / 100";
+    el.resultFill.style.width = "0%";
+    el.resultFill.style.background = potGradient(bp);
+    el.resultFill.style.color = potColor(bp);
+
+    el.rsWin.innerHTML = state.win + "<small> 次</small>";
+    el.rsLose.innerHTML = state.lose + "<small> 次</small>";
+    el.rsScore.textContent = state.score;
+
+    showScreen("result");
+
+    setTimeout(() => {
+      el.resultFill.style.width = clamp(bp, 0, 100) + "%";
+    }, 120);
+  }
+
+  /* ============================================================
+     EVENTS
+  ============================================================ */
+  el.startBtn.addEventListener("click", startGame);
+  el.nameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") startGame();
+  });
+
+  el.retryBtn.addEventListener("click", () => {
+    showScreen("landing");
+    setTimeout(() => el.nameInput.focus(), 100);
+  });
+
+  el.shareBtn.addEventListener("click", async () => {
+    const bp = state.backpot;
+    const info = rankOf(bp);
+    const text = `【大厂甩锅系统】我的结局：${info.rank}\n最终背锅值 ${bp}/100 · 甩锅成功 ${state.win} 次 · 甩锅力 ${state.score}\n你今晚，背得动吗？`;
+    try {
+      await navigator.clipboard.writeText(text);
+      el.shareBtn.textContent = "已复制到剪贴板";
+      setTimeout(() => (el.shareBtn.textContent = "复制我的结局"), 1800);
+    } catch (e) {
+      el.shareBtn.textContent = "复制失败，手动截图吧";
+      setTimeout(() => (el.shareBtn.textContent = "复制我的结局"), 1800);
+    }
+  });
+
+  // focus name input on load (desktop only, avoid mobile keyboard popup)
+  window.addEventListener("load", () => {
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      setTimeout(() => el.nameInput && el.nameInput.focus(), 300);
+    }
+  });
+})();
+</script>
 </body>
 </html>
