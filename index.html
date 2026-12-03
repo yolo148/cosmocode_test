@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>表情包制造器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">😜</span>
+      <div class="brand-text">
+        <h1>表情包制造器</h1>
+        <p>上传图片 · 添加文字 · 一键成图</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" id="copyBtn" type="button">
+        <span class="ico">⧉</span>复制图片
+      </button>
+      <button class="btn btn-primary" id="downloadBtn" type="button">
+        <span class="ico">↓</span>下载表情包
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section class="stage-column">
+      <div class="stage-frame">
+        <div class="stage" id="stage">
+          <canvas id="bgCanvas" width="1000" height="1000"></canvas>
+          <div class="text-layer-container" id="textLayerContainer"></div>
+        </div>
+      </div>
+
+      <div class="stage-toolbar">
+        <button class="btn btn-soft" id="uploadBtn" type="button"><span class="ico">🖼️</span>上传图片</button>
+        <button class="btn btn-soft" id="addTextBtn" type="button"><span class="ico">Ｔ</span>添加文字</button>
+        <button class="btn btn-soft" id="resetBtn" type="button"><span class="ico">↺</span>重置</button>
+        <div class="canvas-size" id="canvasSize">1000 × 1000</div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="panel-block">
+        <div class="block-head">
+          <h2>背景</h2>
+          <button class="link-btn" id="clearBgBtn" type="button">清除</button>
+        </div>
+        <div class="template-grid" id="templateGrid"></div>
+        <p class="hint">点击模板快速填充背景，或上传自己的图片。</p>
+      </section>
+
+      <section class="panel-block">
+        <div class="block-head">
+          <h2>滤镜</h2>
+          <button class="link-btn" id="resetFilterBtn" type="button">复位</button>
+        </div>
+        <label class="slider-row">
+          <span>亮度</span>
+          <input type="range" id="filterBrightness" min="50" max="150" value="100" />
+          <output id="filterBrightnessOut">100%</output>
+        </label>
+        <label class="slider-row">
+          <span>对比度</span>
+          <input type="range" id="filterContrast" min="50" max="150" value="100" />
+          <output id="filterContrastOut">100%</output>
+        </label>
+        <label class="slider-row">
+          <span>饱和度</span>
+          <input type="range" id="filterSaturation" min="0" max="200" value="100" />
+          <output id="filterSaturationOut">100%</output>
+        </label>
+        <label class="slider-row">
+          <span>模糊</span>
+          <input type="range" id="filterBlur" min="0" max="12" value="0" />
+          <output id="filterBlurOut">0px</output>
+        </label>
+        <label class="slider-row">
+          <span>灰度</span>
+          <input type="range" id="filterGrayscale" min="0" max="100" value="0" />
+          <output id="filterGrayscaleOut">0%</output>
+        </label>
+      </section>
+
+      <section class="panel-block">
+        <div class="block-head">
+          <h2>文字</h2>
+          <div class="block-tools">
+            <button class="link-btn" id="duplicateTextBtn" type="button">复制</button>
+            <button class="link-btn danger" id="deleteTextBtn" type="button">删除</button>
+          </div>
+        </div>
+
+        <div class="empty-tip" id="emptyTextTip">
+          还没有选中文字层。<br />点击「添加文字」或画布上的文字进行编辑。
+        </div>
+
+        <div class="text-editor is-hidden" id="textEditor">
+          <label class="field">
+            <span>内容</span>
+            <textarea id="textInput" rows="2" placeholder="输入文字，支持换行"></textarea>
+          </label>
+
+          <label class="field">
+            <span>字体</span>
+            <select id="fontSelect">
+              <option value='"Microsoft YaHei", "PingFang SC", sans-serif'>微软雅黑</option>
+              <option value='SimHei, "Heiti SC", sans-serif'>黑体</option>
+              <option value='SimSun, "Songti SC", serif'>宋体</option>
+              <option value='KaiTi, "Kaiti SC", serif'>楷体</option>
+              <option value='"Arial Black", Arial, sans-serif'>Arial Black</option>
+              <option value='Impact, "Arial Narrow", sans-serif'>Impact</option>
+              <option value='"Comic Sans MS", "Chalkboard SE", cursive'>Comic Sans MS</option>
+              <option value='Georgia, serif'>Georgia</option>
+            </select>
+          </label>
+
+          <label class="slider-row">
+            <span>字号</span>
+            <input type="range" id="fontSize" min="24" max="220" value="90" />
+            <output id="fontSizeOut">90</output>
+          </label>
+
+          <div class="color-row">
+            <label class="color-field">
+              <span>文字颜色</span>
+              <input type="color" id="textColor" value="#ffffff" />
+            </label>
+            <label class="color-field">
+              <span>描边颜色</span>
+              <input type="color" id="strokeColor" value="#111111" />
+            </label>
+          </div>
+
+          <label class="slider-row">
+            <span>描边</span>
+            <input type="range" id="strokeWidth" min="0" max="24" value="6" />
+            <output id="strokeWidthOut">6</output>
+          </label>
+
+          <div class="toggle-row">
+            <label class="switch">
+              <input type="checkbox" id="boldToggle" checked />
+              <span>加粗</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="shadowToggle" />
+              <span>阴影</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="uppercaseToggle" />
+              <span>大写</span>
+            </label>
+          </div>
+
+          <label class="slider-row">
+            <span>旋转</span>
+            <input type="range" id="rotation" min="-30" max="30" value="0" />
+            <output id="rotationOut">0°</output>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel-block">
+        <div class="block-head">
+          <h2>图层</h2>
+          <span class="layer-count" id="layerCount">0</span>
+        </div>
+        <div class="layer-list" id="layerList"></div>
+        <p class="hint">拖动画布上的文字可以调整位置。</p>
+      </section>
+    </aside>
+  </main>
+
+  <input type="file" id="fileInput" accept="image/*" hidden />
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
